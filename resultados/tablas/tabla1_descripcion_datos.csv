@@ -6,6 +6,6 @@ Días,365,366,365,277,
 Establecimientos,26,26,26,27,
 Por tipo,"SAPU 12, SAR 10, Hospital 4","SAPU 12, SAR 10, Hospital 4","SAPU 12, SAR 10, Hospital 4","SAPU 13, SAR 10, Hospital 4",
 Causas (IdCausa),40,40,41,41,
-Uso,Análisis y validación,Análisis y validación,Análisis y validación,Test (reservado),
+Uso,EDA y modelado,EDA y modelado,EDA y modelado,"EDA; modelado hasta 05-07, test desde 06-07",
 Unidad de observación,Establecimiento × día × causa,Establecimiento × día × causa,Establecimiento × día × causa,Establecimiento × día × causa,
 Variables principales,,,,,"Total (atenciones) y 5 bandas etarias; fecha; establecimiento, tipo, comuna; IdCausa/GlosaCausa"

@@ -15,7 +15,7 @@
 18-817,SAPU Santa Sabina,SAPU,Concepción,365.0,366.0,365.0,277.0,,True
 19-809,SAPU Talcahuano Sur,SAPU,Hualpén,365.0,366.0,365.0,270.0,,True
 18-813,SAPU Yobilo,SAPU,Coronel,360.0,366.0,365.0,277.0,,True
-19-808,SAPU los Cerros,SAPU,Talcahuano,,,,34.0, Sin cobertura en 2023–2025: fuera de las series,False
+19-808,SAPU los Cerros,SAPU,Talcahuano,,,,34.0, Cobertura < 95 % de los días de 2023–2026: fuera de las series,False
 18-924,SAR Boca Sur,SAR,San Pedro de la Paz,362.0,366.0,365.0,276.0,,True
 201140,SAR Carlos Pinto Fierro,SAR,Coronel,365.0,366.0,365.0,277.0,,True
 18-912,SAR Chiguayante,SAR,Chiguayante,365.0,366.0,365.0,277.0,,True

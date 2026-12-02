@@ -18,8 +18,8 @@ data/
   raw/                     zips anuales del DEIS (no versionados) + README.md (manifiesto con SHA-256) + diccionario de datos
   processed/               extracto filtrado Gran Concepción (diario y semanal), total país por región, perfil de archivos
 resultados/
-  figuras/                 fig1…fig4 (PNG, 200 dpi, con nota de fuente)
-  tablas/                  tabla1…tabla5 y anexo_* (CSV, UTF-8)
+  figuras/                 fig1…fig5 (PNG, 200 dpi, con nota de fuente)
+  tablas/                  tabla1…tabla6b y anexo_* (CSV, UTF-8)
 ```
 
 ## Fuentes de datos
