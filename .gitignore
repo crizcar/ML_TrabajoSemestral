@@ -8,3 +8,7 @@ data/raw/*
 # Python / Jupyter
 __pycache__/
 .ipynb_checkpoints/
+
+# Presentación: HTML intermedio del build y PDF de prueba
+presentacion/presentacion.html
+presentacion/*_BORRADOR.pdf

@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Avance Trabajo I · Demanda de urgencias</title>
+<style>
+/* ═══════════════ TIPOGRAFÍAS ═══════════════
+   Mozilla Text y Fragment Mono · SIL Open Font License 1.1 */
+@font-face{font-family:'MozillaText';font-style:normal;font-weight:200 700;font-display:block;
+  src:url(fonts/MozillaText.woff2) format('woff2');}
+@font-face{font-family:'FragmentMono';font-style:normal;font-weight:400;font-display:block;
+  src:url(fonts/FragmentMono.woff2) format('woff2');}
+
+/* ═══════════════ SISTEMA · paleta del grupo ═══════════════
+   Primario Azul Biobío #0B4F6C · Secundario Verde Quirúrgico #2E8B7E · Acento Cian Sanitario #62B6CB
+   Neutro claro Blanco Suero #F4F9F9 · Neutro oscuro Pizarra Hospitalaria #1B2A32
+   El cian no se usa como texto sobre fondo claro (contraste ~2:1): ahí el texto va en --pri. */
+:root{
+  --paper:#F4F9F9; --paper-2:#E3EEEE; --paper-rgb:244,249,249;
+  --ink:#1B2A32; --ink-deep:#111D23; --ink-rgb:27,42,50;
+  --pri:#0B4F6C; --pri-rgb:11,79,108;
+  --mid:#2E8B7E; --mid-rgb:46,139,126; --soft:#9AD0DE;
+  --acc:#62B6CB; --acc-br:#62B6CB; --acc-pale:#A8DBE7; --acc-rgb:98,182,203; --on-acc:#1B2A32;
+  --green:#2E8B7E; --red:#B4531F;
+  --stage-bg:#0A1317;
+  --ease:cubic-bezier(.22,.68,.24,1);
+  --ease-o:cubic-bezier(.16,1,.3,1);
+  --pad-x:96px; --pad-y:50px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;background:var(--stage-bg);overflow:hidden;}
+body{font-family:'MozillaText',system-ui,sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;}
+body.hide-cursor,body.hide-cursor *{cursor:none!important}
+
+#wrap{position:fixed;inset:0;overflow:hidden;}
+#stage{width:1600px;height:900px;position:absolute;left:50%;top:50%;transform-origin:center center;
+  box-shadow:0 40px 120px rgba(0,0,0,.55);}
+
+.slide{position:absolute;inset:0;overflow:hidden;opacity:0;visibility:hidden;
+  transition:opacity .5s var(--ease),visibility .5s;
+  background:var(--paper);color:var(--ink);padding:var(--pad-y) var(--pad-x);display:flex;flex-direction:column;}
+.slide.active{opacity:1;visibility:visible;}
+.slide.dark{background:var(--ink);color:var(--paper);}
+.slide.deep{background:var(--ink-deep);color:var(--paper);}
+.slide.accent{background:var(--acc);color:var(--on-acc);}
+
+.slide::after{content:'';position:absolute;inset:0;pointer-events:none;opacity:.22;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");}
+.slide.dark::after,.slide.deep::after,.slide.accent::after{mix-blend-mode:screen;opacity:.09}
+
+.netbg{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.netbg svg{position:absolute;inset:0;width:100%;height:100%}
+.netbg .ed{stroke:var(--soft);stroke-width:.7;fill:none}
+.netbg .nd{fill:var(--soft)}
+.netbg .hot{fill:var(--acc-br)}
+@keyframes netDrift{0%{transform:translate(0,0)}50%{transform:translate(-16px,10px)}100%{transform:translate(0,0)}}
+.netbg .layer{animation:netDrift 34s ease-in-out infinite}
+@keyframes ndPulse{0%,100%{opacity:.30}50%{opacity:.85}}
+
+.d1{font-weight:300;font-size:102px;line-height:1;letter-spacing:-.03em;}
+h1,.h1{font-weight:400;font-size:50px;line-height:1.04;letter-spacing:-.025em;color:var(--pri)}
+.deep h1,.dark h1,.accent h1{color:inherit}
+h2,.h2{font-weight:600;font-size:33px;line-height:1.14;letter-spacing:-.016em;}
+h3,.h3{font-weight:600;font-size:23px;line-height:1.24;letter-spacing:-.005em;}
+.mono{font-family:'FragmentMono',ui-monospace,monospace;}
+.lbl{font-weight:600;font-size:12px;letter-spacing:.19em;text-transform:uppercase;}
+strong,.b{font-weight:600;}
+.acc{color:var(--pri)}
+.dark .acc,.deep .acc{color:var(--acc-pale)}
+.accent .acc{color:var(--ink)}
+.mut{opacity:.62}
+.lede{font-size:20px;line-height:1.46;max-width:1240px;margin-top:12px;opacity:.78}
+.grow{flex:1}
+.row{display:flex}
+.col{display:flex;flex-direction:column}
+.center-all{justify-content:center}
+.hd{margin-bottom:14px}
+
+#bar{position:fixed;left:0;bottom:0;height:2px;background:var(--acc-br);width:0;transition:width .5s var(--ease);z-index:60;}
+#hud{position:fixed;right:16px;top:16px;display:flex;gap:8px;z-index:70;opacity:0;transition:opacity .35s}
+#hud.show{opacity:1}
+#hud button{font-family:'MozillaText';font-weight:600;font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+  background:rgba(var(--paper-rgb),.1);color:var(--paper);border:1px solid rgba(var(--paper-rgb),.22);
+  padding:8px 13px;border-radius:2px;cursor:pointer;backdrop-filter:blur(8px);transition:.2s}
+#hud button:hover{background:rgba(var(--paper-rgb),.22)}
+#idx{position:fixed;inset:0;background:rgba(17,29,35,.97);z-index:80;padding:56px 72px;
+  display:none;color:var(--paper);overflow:auto;backdrop-filter:blur(20px)}
+#idx.on{display:block}
+#idx h2{font-size:28px;margin-bottom:26px}
+#idx .acts{display:grid;grid-template-columns:repeat(4,1fr);gap:34px 46px}
+#idx .act-t{font-weight:600;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--acc-pale);
+  padding-bottom:9px;border-bottom:1px solid rgba(var(--paper-rgb),.2);margin-bottom:12px}
+#idx a{display:flex;gap:12px;color:var(--paper);text-decoration:none;padding:5px 0;font-size:15px;
+  opacity:.72;transition:.15s;line-height:1.3;cursor:pointer}
+#idx a:hover{opacity:1;transform:translateX(4px)}
+#idx a b{font-size:12px;opacity:.45;min-width:24px;font-weight:400}
+#idx a.cur{opacity:1;color:var(--acc-pale)}
+.zone{position:fixed;top:0;bottom:0;width:5%;z-index:50;cursor:pointer}
+.zone.l{left:0}.zone.r{right:0}
+
+@keyframes rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes growW{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes pop{0%{opacity:0;transform:scale(.86)}60%{transform:scale(1.02)}100%{opacity:1;transform:scale(1)}}
+@keyframes drawIn{to{stroke-dashoffset:0}}
+.slide [data-a]{opacity:0}
+.slide.active [data-a="rise"]{animation:rise .82s var(--ease-o) both;animation-delay:var(--d,0s)}
+.slide.active [data-a="fade"]{animation:fade .9s var(--ease) both;animation-delay:var(--d,0s)}
+.slide.active [data-a="pop"]{animation:pop .7s var(--ease-o) both;animation-delay:var(--d,0s)}
+.slide.active [data-a="w"]{animation:growW 1.05s var(--ease-o) both;transform-origin:left center;animation-delay:var(--d,0s);opacity:1}
+.slide.active [data-a="draw"]{opacity:1;animation:drawIn 1.4s var(--ease) both;animation-delay:var(--d,0s)}
+.slide .loopy{animation-play-state:paused!important}
+.slide.active .loopy{animation-play-state:running!important}
+
+/* ── núcleo: etiqueta, portada, pregunta, tres columnas, cadena ── */
+.tag{margin-bottom:24px}
+.tag .b{width:82px;height:2px;background:var(--acc-br);margin-bottom:20px}
+.tag .k{font-weight:600;font-size:12.5px;letter-spacing:.19em;text-transform:uppercase;opacity:.8}
+.accent .tag .b{background:var(--on-acc)}
+
+.slide.cvr{padding:0}
+.cvr-cv{position:absolute;inset:0;width:1600px;height:900px;display:block}
+.cvr-tx{position:absolute;left:var(--pad-x);bottom:132px;z-index:3;max-width:1000px}
+.cvr-k{font-size:12px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;opacity:.6}
+.cvr-t{font-weight:250;font-size:112px;line-height:.98;letter-spacing:-.04em;margin-top:26px;color:var(--pri)}
+.cvr-l{font-size:22px;line-height:1.5;opacity:.7;margin-top:28px}
+.mailtag{position:absolute;right:var(--pad-x);bottom:132px;text-align:right;font-size:17px;line-height:1.8;opacity:.62;z-index:3}
+.mailtag b{font-weight:600;opacity:.95}
+
+.reflect{justify-content:center;align-items:flex-start}
+.reflect .q{font-weight:250;font-size:68px;line-height:1.1;max-width:1260px;letter-spacing:-.028em}
+.tri{display:flex}
+.tri .t3{flex:1;padding-right:48px;position:relative}
+.tri .t3::before{content:'';position:absolute;top:0;left:0;right:24px;height:2px;background:var(--acc);opacity:.9}
+.tri .t3 .h{font-weight:600;font-size:24px;margin-top:24px;line-height:1.14;letter-spacing:-.016em}
+.tri .t3 p{font-size:19px;line-height:1.5;margin-top:12px;opacity:.78}
+.accent .tri .t3::before{background:var(--on-acc)}
+
+.chain{display:flex;align-items:stretch;width:100%}
+.chain .st{flex:1;min-width:0}
+.chain .bx{border:1.5px solid rgba(var(--ink-rgb),.25);padding:30px 24px;height:100%;display:flex;flex-direction:column}
+.deep .chain .bx,.dark .chain .bx{border-color:rgba(var(--paper-rgb),.26)}
+.chain .nm{font-weight:600;font-size:27px;letter-spacing:-.018em;line-height:1.1}
+.chain .st.now .bx{border-color:var(--pri);background:rgba(var(--pri-rgb),.07)}
+.chain .st.now .nm{color:var(--pri)}
+.deep .chain .st.now .bx,.dark .chain .st.now .bx{border-color:var(--acc-pale);background:rgba(168,219,231,.1)}
+.deep .chain .st.now .nm,.dark .chain .st.now .nm{color:var(--acc-pale)}
+.chain .st.next .bx{opacity:.5}
+.chain .ar{flex:0 0 40px;align-self:center;height:1.5px;background:currentColor;opacity:.32;position:relative}
+.chain .ar::after{content:'';position:absolute;right:0;top:-4px;border-left:8px solid currentColor;
+  border-top:4.5px solid transparent;border-bottom:4.5px solid transparent}
+
+/* ═══════════════ COMPONENTES DEL PROYECTO (prefijo ga) ═══════════════ */
+/* franja «Para la jefatura»: el enfoque al cliente de cada lámina */
+.gacli{display:flex;gap:20px;align-items:baseline;padding:13px 22px;border-left:4px solid var(--acc);
+  background:rgba(var(--acc-rgb),.17);font-size:19px;line-height:1.38;margin-top:auto}
+.gacli b{font-size:11.5px;letter-spacing:.19em;text-transform:uppercase;font-weight:600;color:var(--pri);white-space:nowrap}
+.deep .gacli{background:rgba(var(--acc-rgb),.12)} .deep .gacli b{color:var(--acc-pale)}
+/* nota de fuente (lo que pide la rúbrica en cada gráfico y tabla) */
+.gafu{font-size:15px;line-height:1.4;opacity:.62;margin-top:9px}
+.gafu b{font-weight:600}
+/* marcas de revisión: tecla R las oculta */
+.rv{display:inline-block;font-weight:600;font-size:10px;line-height:1;letter-spacing:.14em;text-transform:uppercase;
+  border:1px dashed currentColor;padding:3px 7px;border-radius:2px;opacity:.6;margin-left:10px;vertical-align:middle;white-space:nowrap}
+body.limpio .rv{display:none}
+.ph{display:inline-block;border:1.5px dashed rgba(var(--acc-rgb),.95);padding:1px 8px;border-radius:2px;font-weight:600;font-size:.82em;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--acc-pale)}
+.slide:not(.deep):not(.dark):not(.accent) .ph{color:var(--pri);border-color:rgba(var(--pri-rgb),.6)}
+
+/* cifras grandes */
+.gabn{display:flex;flex-direction:column;gap:5px}
+.gabn .n{font-weight:300;font-size:50px;line-height:1;letter-spacing:-.04em;color:var(--pri)}
+.gabn .l{font-weight:600;font-size:11.5px;letter-spacing:.17em;text-transform:uppercase;opacity:.6;line-height:1.35}
+.gabn .l em{font-style:normal;text-transform:none;letter-spacing:0;font-weight:400;opacity:1;font-size:15px;display:block;margin-top:2px}
+
+/* cadena de ETL con detalle */
+.chain.ga .bx{padding:16px 18px 18px;border-width:1.2px;background:rgba(255,255,255,.62)}
+.chain.ga .k{font-family:'FragmentMono';font-size:12.5px;color:var(--pri);opacity:.8;margin-bottom:8px}
+.chain.ga .nm{font-size:20px}
+.chain.ga .sub{font-size:15.5px;line-height:1.38;margin-top:7px;opacity:.74}
+.chain.ga .ar{flex:0 0 30px}
+
+/* tabla clave → valor */
+.gakv{display:flex;flex-direction:column}
+.gakv .r{display:flex;gap:24px;padding:13px 0;border-top:1px solid rgba(var(--ink-rgb),.14)}
+.gakv .r:last-child{border-bottom:1px solid rgba(var(--ink-rgb),.14)}
+.gakv .k{flex:0 0 172px;font-weight:600;font-size:11.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--pri);padding-top:4px;position:relative;padding-left:14px}
+.gakv .k::before{content:'';position:absolute;left:0;top:2px;bottom:-1px;width:3px;background:var(--acc)}
+.gakv .v{font-size:17.5px;line-height:1.42}
+.gakv .v small{font-size:15px;opacity:.65}
+
+/* tabla de calidad */
+.gaq{width:100%;border-collapse:collapse}
+.gaq th{font-weight:600;font-size:11px;letter-spacing:.17em;text-transform:uppercase;text-align:left;opacity:.5;padding:0 18px 11px 0}
+.gaq td{padding:13px 22px 13px 0;border-top:1px solid rgba(var(--ink-rgb),.13);font-size:17px;line-height:1.38;vertical-align:top}
+.gaq td:first-child{padding-left:16px;position:relative;font-weight:600;font-size:18.5px;letter-spacing:-.01em;width:290px}
+.gaq td:first-child::before{content:'';position:absolute;left:0;top:13px;bottom:13px;width:4px;background:var(--acc)}
+.gaq td.ev{width:430px}
+.gaq td .mono{font-size:15px}
+.gaq td.ok{color:var(--mid)}
+.gachip{display:inline-flex;gap:8px;align-items:center;font-size:15.5px;padding:7px 14px;border:1px solid rgba(var(--mid-rgb),.5);
+  border-radius:3px;background:rgba(var(--mid-rgb),.07);color:var(--ink)}
+.gachip i{width:10px;height:10px;border-right:2.5px solid var(--mid);border-bottom:2.5px solid var(--mid);transform:rotate(45deg) scale(.7);margin:-3px 3px 0 0;display:block}
+
+/* gráficos */
+.gafig{position:relative}
+.gafig svg{display:block;width:100%;height:auto;overflow:visible}
+.gafig text{font-family:'MozillaText',sans-serif}
+.gaen{display:flex;gap:18px;flex-wrap:wrap;font-size:13.5px;margin-top:8px}
+.gaen span{display:flex;gap:7px;align-items:center;opacity:.8}
+.gaen i{width:11px;height:11px;border-radius:2px;display:block}
+
+/* tabla de estadísticas */
+.gast{width:100%;border-collapse:collapse;font-size:15.5px}
+.gast th{font-weight:600;font-size:10.5px;letter-spacing:.15em;text-transform:uppercase;text-align:right;opacity:.5;padding:0 0 8px 12px}
+.gast th:first-child,.gast td:first-child{text-align:left;padding-left:0}
+.gast td{padding:8px 0 8px 12px;border-top:1px solid rgba(var(--ink-rgb),.13);text-align:right;font-family:'FragmentMono';font-size:14.5px}
+.gast td:first-child{font-family:'MozillaText';font-weight:600;font-size:15.5px}
+.gast tr.hl td{background:rgba(var(--acc-rgb),.14)}
+
+/* hallazgos */
+.gahl{display:flex;flex-direction:column;gap:9px;margin-top:14px}
+.gahl .f{display:flex;gap:14px;font-size:17px;line-height:1.38}
+.gahl .f::before{content:'';flex:0 0 14px;height:1.5px;background:var(--pri);margin-top:.72em;opacity:.7}
+.gahl .f .rv{margin-left:8px}
+
+/* maqueta del dashboard */
+.gadash{background:#fff;border:1px solid rgba(var(--ink-rgb),.14);border-radius:6px;box-shadow:0 18px 46px rgba(17,29,35,.1);
+  display:flex;flex-direction:column;height:552px;overflow:hidden;color:var(--ink)}
+.gadh{display:flex;justify-content:space-between;align-items:center;padding:11px 22px;background:var(--pri);color:var(--paper);flex:0 0 auto}
+.gadh .lbl{opacity:.9;font-size:11.5px}
+.gaseal{font-weight:600;font-size:10.5px;letter-spacing:.17em;text-transform:uppercase;padding:6px 12px;
+  border:1px solid rgba(var(--acc-rgb),.9);color:var(--acc-pale);border-radius:3px;white-space:nowrap}
+.gadb{display:flex;flex:1;min-height:0}
+.gasel{flex:0 0 312px;border-right:1px solid rgba(var(--ink-rgb),.1);padding:14px 12px;display:flex;flex-direction:column;gap:9px;background:rgba(var(--pri-rgb),.035)}
+.gasel button{font-family:inherit;color:var(--ink);background:none;border:0;cursor:pointer;text-align:left;transition:background .2s}
+.gatot{padding:10px 12px;border:1px solid rgba(var(--ink-rgb),.18)!important;border-radius:3px;font-weight:600;font-size:16px;line-height:1.2}
+.gatot small{display:block;font-weight:400;font-size:12.5px;opacity:.6;margin-top:2px}
+.gatabs{display:flex;border-bottom:1px solid rgba(var(--ink-rgb),.16)}
+.gatabs button{flex:1;padding:8px 4px 9px;font-weight:600;font-size:12px;letter-spacing:.1em;text-transform:uppercase;text-align:center!important;opacity:.55;border-bottom:3px solid transparent!important;margin-bottom:-1px}
+.gatabs button i{font-style:normal;font-weight:400;opacity:.7;margin-left:4px}
+.gatabs button.on{opacity:1;border-bottom-color:var(--acc)!important}
+.gali{display:flex;flex-direction:column;gap:1px;overflow:hidden}
+.gali button{padding:5.5px 10px;font-size:15px;line-height:1.25;border-radius:2px}
+.gasel button:hover{background:rgba(var(--acc-rgb),.18)}
+.gasel button.on{background:var(--acc);font-weight:600}
+.gamain{flex:1;min-width:0;padding:14px 26px 12px;display:flex;flex-direction:column}
+.gam-t{display:flex;align-items:baseline;gap:16px;margin-bottom:10px}
+.gam-t h3{font-size:25px;letter-spacing:-.015em;color:var(--pri)}
+.gam-t .lbl{opacity:.5;font-size:11px}
+.gak{display:flex;gap:30px;margin-bottom:6px}
+.gak>div{flex:1;border-top:2px solid var(--acc);padding-top:7px}
+.gak>div.p{border-top-color:var(--pri)}
+.gak .v{font-weight:300;font-size:40px;letter-spacing:-.03em;line-height:1;color:var(--pri)}
+.gak .v small{font-size:19px;font-weight:400;opacity:.6;letter-spacing:0;margin-left:5px}
+.gak .l{font-weight:600;font-size:10.5px;letter-spacing:.15em;text-transform:uppercase;opacity:.55;margin-top:6px}
+.gachart{flex:1;min-height:0}
+.gachart svg{width:100%;height:100%;display:block;overflow:visible}
+.gachart text{font-family:'MozillaText',sans-serif;font-size:12.5px;fill:rgba(27,42,50,.62)}
+.gamf{font-size:13.5px;line-height:1.4;opacity:.62;border-top:1px solid rgba(var(--ink-rgb),.1);padding-top:7px}
+
+/* ranking + mapa de calor */
+.gahm{position:relative;flex:0 0 auto}
+.gahm .rw{position:absolute;left:0;height:16px;display:flex;align-items:center;gap:8px;font-size:13.2px;line-height:16px;white-space:nowrap}
+.gahm .rw .nm{flex:0 0 262px;overflow:hidden;text-overflow:ellipsis}
+.gahm .rw .bar{height:11px;border-radius:1px}
+.gahm .rw .vv{font-family:'FragmentMono';font-size:11.5px;opacity:.6}
+.gahm .rw.sel .nm{font-weight:600;color:var(--pri)}
+.gahm canvas{position:absolute;left:480px;top:0}
+.gahm .ax{position:absolute;left:480px;font-size:12.5px;opacity:.6;white-space:nowrap}
+.gatip{position:absolute;z-index:5;pointer-events:none;background:var(--ink);color:var(--paper);font-size:13.5px;line-height:1.35;
+  padding:7px 11px;border-radius:3px;white-space:nowrap;opacity:0;transition:opacity .12s}
+
+/* método */
+.gast2 .sp{display:flex;gap:20px;padding:14px 0;border-top:1px solid rgba(var(--ink-rgb),.14)}
+.gast2 .sp:last-child{border-bottom:1px solid rgba(var(--ink-rgb),.14)}
+.gast2 .sp .n{font-family:'FragmentMono';font-size:14px;color:var(--pri);flex:0 0 28px;padding-top:5px}
+.gast2 .sp .h{font-weight:600;font-size:20.5px;letter-spacing:-.014em;line-height:1.15}
+.gast2 .sp .h em{font-style:normal;font-weight:600;font-size:10.5px;letter-spacing:.15em;text-transform:uppercase;margin-left:10px;
+  padding:3px 8px;border-radius:2px;background:var(--mid);color:#fff;vertical-align:middle}
+.gast2 .sp p{font-size:16px;line-height:1.42;margin-top:5px;opacity:.74}
+.gast2 .sp.todo .n{opacity:.5}
+.gasb{display:flex;flex-direction:column;gap:9px}
+.gasb .r{display:grid;grid-template-columns:200px 1fr 86px;gap:14px;align-items:center;font-size:15.5px}
+.gasb .r .bg{position:relative;height:20px;background:rgba(var(--ink-rgb),.05)}
+.gasb .r .fl{position:absolute;left:0;top:0;bottom:0;background:rgba(var(--pri-rgb),.34)}
+.gasb .r.best .fl{background:var(--pri)}
+.gasb .r .er{position:absolute;top:50%;height:1.5px;background:var(--ink);opacity:.8}
+.gasb .r .er::before,.gasb .r .er::after{content:'';position:absolute;top:-4px;width:1.5px;height:9px;background:var(--ink)}
+.gasb .r .er::before{left:0}.gasb .r .er::after{right:0}
+.gasb .r .pc{font-family:'FragmentMono';font-size:14px;text-align:right}
+.gasb .hd2{font-weight:600;font-size:10.5px;letter-spacing:.15em;text-transform:uppercase;opacity:.5;display:grid;grid-template-columns:200px 1fr 86px;gap:14px}
+.gasb .hd2 span:last-child{text-align:right}
+
+/* riel de etapas y riesgos (lámina oscura) */
+.garl{display:flex;flex-direction:column;position:relative;padding-left:2px}
+.garl::before{content:'';position:absolute;left:11px;top:12px;bottom:12px;width:1.5px;background:rgba(var(--paper-rgb),.28)}
+.garl .e{display:flex;gap:20px;padding:13px 0;position:relative}
+.garl .e i{flex:0 0 22px;height:22px;border-radius:50%;border:1.5px solid rgba(var(--paper-rgb),.55);background:var(--ink-deep);z-index:1;margin-top:3px;display:block}
+.garl .e.now i{background:var(--acc);border-color:var(--acc)}
+.garl .e.next i{border-style:dashed}
+.garl .e .h{font-weight:600;font-size:22px;letter-spacing:-.012em;line-height:1.2}
+.garl .e p{font-size:17.5px;line-height:1.4;opacity:.72;margin-top:4px}
+.garl .e.now .h{color:var(--acc-pale)}
+.garr{display:flex;flex-direction:column}
+.garr .rk{padding:17px 0 18px;border-top:1px solid rgba(var(--paper-rgb),.2)}
+.garr .rk:first-child{border-top:2px solid var(--acc)}
+.garr .rk .h{font-weight:600;font-size:23px;letter-spacing:-.012em;line-height:1.2}
+.garr .rk .si{font-size:17.5px;line-height:1.42;margin-top:8px;opacity:.82}
+.garr .rk .si b{font-size:10.5px;letter-spacing:.17em;text-transform:uppercase;color:var(--acc-pale);margin-right:8px}
+.garr .rk .re{font-size:16px;line-height:1.4;margin-top:6px;opacity:.6}
+.gaeq{display:flex;gap:34px;padding-top:14px;margin-top:auto;border-top:1px solid rgba(var(--paper-rgb),.2);font-size:16px;line-height:1.4}
+.gaeq .t{flex:0 0 auto;font-weight:600;font-size:10.5px;letter-spacing:.17em;text-transform:uppercase;opacity:.55;padding-top:3px}
+.gaeq b{font-weight:600}
+
+/* anexos */
+.gatb{width:100%;border-collapse:collapse;font-size:14.5px}
+.gatb th{font-weight:600;font-size:10px;letter-spacing:.14em;text-transform:uppercase;opacity:.5;text-align:right;padding:0 0 7px 10px}
+.gatb th:nth-child(-n+3),.gatb td:nth-child(-n+3){text-align:left}
+.gatb td{padding:3.6px 0 3.6px 10px;border-top:1px solid rgba(var(--ink-rgb),.1);text-align:right;font-family:'FragmentMono';font-size:13px}
+.gatb td:nth-child(-n+3){font-family:'MozillaText';font-size:14px;padding-left:0}
+.gatb td:first-child{font-weight:600}
+.gadec{display:flex;flex-direction:column}
+.gadec .r{display:flex;gap:22px;padding:10px 0;border-top:1px solid rgba(var(--ink-rgb),.13);font-size:15.5px;line-height:1.4}
+.gadec .r:last-child{border-bottom:1px solid rgba(var(--ink-rgb),.13)}
+.gadec .v{flex:0 0 100px;font-family:'FragmentMono';font-size:13px;color:var(--pri);padding-top:2px}
+.gadec .d{flex:0 0 82px;font-family:'FragmentMono';font-size:13px;opacity:.55;padding-top:2px}
+
+/* esquema de flujo del método */
+.gafl{display:flex;align-items:stretch;margin-top:10px}
+.gafl .bx{flex:1;min-width:0;border-top:2px solid var(--pri);padding:16px 22px 20px;background:rgba(var(--ink-rgb),.035)}
+.gafl .bx.todo{border-top-color:var(--acc)}
+.gafl .bx .k{font-family:'FragmentMono';font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--pri)}
+.gafl .bx h3{font-weight:600;font-size:27px;letter-spacing:-.014em;line-height:1.1;margin:8px 0 10px}
+.gafl .bx p{font-size:16.5px;line-height:1.42;opacity:.78}
+.gafl .bx p+p{margin-top:8px}
+.gafl .ar{flex:0 0 44px;display:flex;align-items:center;justify-content:center;font-size:26px;color:var(--pri)}
+.gamet{display:flex;gap:56px;margin-top:26px}
+.gamet>div{flex:1;border-top:1px solid rgba(var(--ink-rgb),.14);padding-top:12px}
+.gamet .h{font-weight:600;font-size:19px;letter-spacing:-.01em}
+.gamet p{font-size:16px;line-height:1.42;margin-top:5px;opacity:.74}
+/* mezcla por edad */
+.gahm .seg{position:absolute;display:flex;height:16px;left:484px;width:924px;overflow:hidden}
+.gahm .seg span{display:flex;align-items:center;justify-content:center;font-family:'FragmentMono';font-size:10.5px;line-height:16px;white-space:nowrap;overflow:hidden;border-right:1px solid #F4F9F9}
+.gahm .ch{position:absolute;top:0;font-size:10.5px;letter-spacing:.15em;text-transform:uppercase;opacity:.5;white-space:nowrap}
+.gahm .lg{position:absolute;left:484px;display:flex;gap:22px;font-size:13.5px;white-space:nowrap}
+.gahm .lg i{display:inline-block;width:12px;height:10px;margin-right:7px}
+/* lámina 4 · de DEIS al análisis */
+.gdf{display:flex;align-items:stretch;margin-top:6px}
+.gdf .p{flex:1;min-width:0;padding:16px 22px 18px;border-top:3px solid var(--pri);display:flex;flex-direction:column}
+.gdf .p1{background:rgba(var(--pri-rgb),.035)}.gdf .p2{background:rgba(var(--pri-rgb),.075)}.gdf .p3{background:rgba(var(--pri-rgb),.14)}
+.gdf .p4{background:var(--pri);color:#F4F9F9;border-top-color:var(--acc)}
+.gdf .k{font-family:'FragmentMono';font-size:12.5px;letter-spacing:.06em;color:var(--pri);opacity:.85}
+.gdf .p4 .k{color:#A8DBE7;opacity:1}
+.gdf .n{font-weight:300;font-size:50px;line-height:1;letter-spacing:-.04em;color:var(--pri);margin-top:12px}
+.gdf .p4 .n{color:#F4F9F9;font-size:40px;padding-top:10px}
+.gdf .u{font-weight:600;font-size:11.5px;letter-spacing:.15em;text-transform:uppercase;opacity:.62;margin-top:6px}
+.gdf .t{font-size:15.5px;line-height:1.4;margin-top:9px;opacity:.78}
+.gdf .ar{flex:0 0 30px;display:flex;align-items:center;justify-content:center;font-size:24px;color:var(--pri);opacity:.5}
+.gdg{display:grid;grid-template-columns:repeat(4,1fr);gap:26px;margin-top:22px}
+.gdc{border-top:1px solid rgba(var(--ink-rgb),.16);padding-top:13px;min-width:0}
+.gdc .h{font-weight:600;font-size:11.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--pri);position:relative;padding-left:13px}
+.gdc .h::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--acc)}
+.gdc .b{font-weight:600;font-size:21px;letter-spacing:-.014em;line-height:1.15;margin-top:9px}
+.gdc .b small{font-weight:300;font-size:15px;letter-spacing:0;opacity:.7;margin-left:6px}
+.gdc p{font-size:15.5px;line-height:1.4;margin-top:6px;opacity:.76}
+.gdc svg{display:block;width:100%;height:auto;margin-top:10px;overflow:visible}
+.gdc svg text{font-family:'MozillaText',sans-serif;fill:#1B2A32}
+.gdc .pl{display:inline-flex;align-items:center;gap:7px;margin-top:10px;font-weight:600;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--pri);border:1px solid rgba(var(--pri-rgb),.5);padding:4px 10px}
+.gdc .pl i{width:7px;height:7px;border-radius:50%;background:var(--mid)}
+.gdc .ch{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.gdc .ch span{font-size:12.5px;padding:3px 9px;border:1px solid rgba(var(--ink-rgb),.22);background:rgba(255,255,255,.6)}
+.gdc .lg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;margin-top:8px;opacity:.85}
+.gdc .lg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+/* lámina 5 · calidad de los datos */
+.gdg.c5{grid-template-columns:repeat(5,1fr);gap:22px;margin-top:26px}
+.gdq{display:flex;flex-direction:column;min-width:0;border-top:1px solid rgba(var(--ink-rgb),.16);padding-top:13px}
+.gdq .h{font-weight:600;font-size:11.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--pri);position:relative;padding-left:13px}
+.gdq .h::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--acc)}
+.gdq .b{font-weight:600;font-size:23px;letter-spacing:-.014em;line-height:1.15;margin-top:10px;min-height:54px}
+.gdq svg{display:block;width:100%;height:auto;margin:8px 0 6px;overflow:visible}
+.gdq svg text{font-family:'MozillaText',sans-serif;fill:#1B2A32}
+.gdq svg .mn{font-family:'FragmentMono',monospace}
+.gdq .f{font-size:16.5px;line-height:1.4;opacity:.8;min-height:120px}
+.gdq .a{margin-top:auto;padding:12px 14px 14px;background:rgba(98,182,203,.15);border-left:3px solid var(--acc);font-size:16px;line-height:1.38;min-height:128px;box-sizing:border-box}
+.gdq .a b{display:block;font-weight:600;font-size:10.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--pri);margin-bottom:4px}
+.gdq .f{margin-bottom:10px}
+@media print{
+  @page{size:1600px 900px;margin:0}
+  html,body{overflow:visible;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #wrap{position:static;display:block;overflow:visible}
+  #stage{position:static!important;transform:none!important;width:1600px;height:auto;box-shadow:none}
+  .slide{position:relative;opacity:1!important;visibility:visible!important;height:900px;overflow:hidden;
+    page-break-after:always;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .slide:last-of-type{page-break-after:auto;break-after:auto}
+  .slide [data-a]{opacity:1!important;animation:none!important;transform:none!important}
+  .slide [data-a="draw"]{stroke-dashoffset:0!important}
+  #gaLn{animation:none!important;stroke-dashoffset:0!important}
+  #hud,#bar,.zone,#idx,.timerbox,.gatip{display:none!important}
+  .slide::after{display:none!important}
+  .netbg .layer,.netbg .nd{animation:none!important}
+}
+@media (prefers-reduced-motion:reduce){
+  .slide [data-a],.slide.active [data-a]{animation:none!important;opacity:1!important}
+  .netbg .layer,.netbg .nd{animation:none!important}
+}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+
+<!-- ═══════════ 0 · PORTADA · curvas de nivel (una por establecimiento) ═══════════ -->
+<section class="slide cover cvr" data-act="Problema" data-title="Portada" data-to="26">
+  <canvas class="cvr-cv" width="3200" height="1800" aria-hidden="true"></canvas>
+  <div class="cvr-tx">
+    <div class="cvr-k" data-a="fade">Presentación de avance · Trabajo I · 8 de octubre de 2026</div>
+    <div class="cvr-t" data-a="rise" style="--d:.35s">Demanda semanal<br>de urgencias</div>
+    <p class="cvr-l" data-a="fade" style="--d:.8s">Pronóstico por establecimiento para el Gran Concepción<br>Machine Learning y Business Intelligence 2026-1</p>
+  </div>
+  <div class="mailtag" data-a="fade" style="--d:1.2s"><b>Cristian Cárdenas · Josefa Giusti</b><br>Ingeniería Industrial · Universidad de Concepción</div>
+</section>
+
+<!-- ═══════════ 1 · LA PREGUNTA (fondo acento: momento de la audiencia) ═══════════ -->
+<section class="slide accent reflect" data-act="Problema" data-title="La pregunta">
+  <div class="tag" data-a="fade"><div class="b" data-a="w"></div><div class="k">Contexto y problema</div></div>
+  <div class="q" data-a="rise" style="--d:.2s">¿Cuántas atenciones recibirá cada urgencia del Gran Concepción dentro de cuatro semanas?</div>
+  <div class="tri" style="margin-top:54px;width:100%">
+    <!-- Datos: tabla1 (26 establecimientos, 7 comunas) y tabla3 (rango semanal total) -->
+    <div class="t3" data-a="rise" style="--d:.55s"><div class="h">El contexto</div>
+      <p>La red pública de urgencia de 7 comunas del Gran Concepción: 4 hospitales, 10 SAR y 12 SAPU, que juntos atienden entre 16.306 y 28.953 personas por semana.</p></div>
+    <div class="t3" data-a="rise" style="--d:.67s"><div class="h">La decisión</div>
+      <p>Cuándo reforzar el equipo médico de cada establecimiento. Si se refuerza tarde, falta capacidad; si se refuerza de más, se gastan turnos.</p></div>
+    <div class="t3" data-a="rise" style="--d:.79s"><div class="h">Quién la toma</div>
+      <p>La jefatura del servicio de urgencia, que necesita ver cada establecimiento y su demanda de dentro de cuatro semanas en un solo tablero.</p></div>
+  </div>
+</section>
+
+<!-- ═══════════ 2 · LÁMINA FIRMA · maqueta del dashboard con datos reales ═══════════ -->
+<section class="slide" data-act="Problema" data-title="Lo que verá la jefatura" id="sMaqueta">
+  <div class="hd"><h1 data-a="rise">Lo que verá la jefatura</h1>
+    <p class="lede" data-a="fade" style="--d:.25s">Este es el MVP: un tablero con la demanda semanal real de cada establecimiento y su proyección a cuatro semanas. La maqueta ya usa los datos del DEIS; la proyección es todavía el baseline más simple.</p></div>
+  <div data-a="rise" style="--d:.4s">
+    <div class="gadash">
+      <div class="gadh"><span class="lbl">Demanda semanal de urgencias · Gran Concepción</span>
+        <span class="gaseal">Maqueta ilustrativa · proyección = baseline, no el modelo final</span></div>
+      <div class="gadb">
+        <aside class="gasel">
+          <button class="gatot" data-k="total" type="button">Total Gran Concepción<small>suma de los 26 establecimientos</small></button>
+          <div class="gatabs" id="gaTabs"></div>
+          <div class="gali" id="gaList"></div>
+        </aside>
+        <div class="gamain">
+          <div class="gam-t"><h3 id="gaNom"></h3><span class="lbl" id="gaSub"></span></div>
+          <div class="gak">
+            <div class="p"><div class="v" id="gaProy"></div><div class="l" id="gaProyL"></div></div>
+            <div><div class="v" id="gaMae"></div><div class="l">Margen típico del baseline (MAE)</div></div>
+            <div><div class="v" id="gaVs"></div><div class="l">Frente a su media 2023–2026</div></div>
+          </div>
+          <div class="gachart" id="gaChart"></div>
+          <div class="gamf"><b>Fuente:</b> DEIS-MINSAL, Atenciones de Urgencia 2023–2026 (datos.gob.cl), IdCausa 1; elaboración propia. Proyección a 4 semanas = última semana conocida (baseline «naive»); margen = error absoluto medio de ese baseline a 4 semanas en las 48 semanas de validación. Falta traducir atenciones a horas médicas.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="gacli" data-a="fade" style="--d:.9s;margin-top:14px"><b>Para la jefatura</b><span>Elige su establecimiento y ve, con cuatro semanas de anticipación, cuántas atenciones esperar y qué tan lejos suele quedar la proyección.</span></div>
+</section>
+
+<!-- ═══════════ 3 · DATOS ═══════════ -->
+<section class="slide" data-act="Datos y hallazgos" data-title="De DEIS al análisis">
+  <div class="hd"><h1 data-a="rise">De DEIS al análisis</h1>
+    <p class="lede" data-a="fade" style="--d:.25s">Cuatro archivos del DEIS, filtrados a 7 comunas y resumidos por semana.</p></div>
+  <!-- Fuente: README.md (v0.2.0–0.4.0), tabla1_descripcion_datos.csv -->
+  <div class="gdf" data-a="rise" style="--d:.35s">
+    <div class="p p1"><div class="k">01 · descarga</div><div class="n">34,1 M</div><div class="u">filas del país</div><div class="t">4 archivos del DEIS, de 2023 a 2026. Entre 7 y 9 millones de filas cada uno.</div></div>
+    <div class="ar">→</div>
+    <div class="p p2"><div class="k">02 · filtro</div><div class="n">1,43 M</div><div class="u">filas de las 7 comunas</div><div class="t">Se filtra por código de comuna, no por nombre.</div></div>
+    <div class="ar">→</div>
+    <div class="p p3"><div class="k">03 · resumen</div><div class="n">5.070</div><div class="u">datos semanales</div><div class="t">Total de atenciones de cada establecimiento, de lunes a domingo.</div></div>
+    <div class="ar">→</div>
+    <div class="p p4"><div class="k">04 · extracto</div><div class="n">En el repo</div><div class="u" style="opacity:.8">archivo del extracto</div><div class="t" style="opacity:.92">Se guarda junto al código. El archivo original no se sube.</div></div>
+  </div>
+  <!-- Fuentes de las tarjetas: serie diaria de data/processed/urgencias_gc_diario.parquet (Hospital Clínico Regional, causa 1, 02 al 08-01-2023: suma 1.757) y tabla1_descripcion_datos.csv (26 establecimientos: 4 hospitales, 10 SAR, 12 SAPU; semanas por año 52, 52, 52 y 39) -->
+  <div class="gdg" data-a="rise" style="--d:.55s">
+    <div class="gdc"><div class="h">Fuente</div><div class="b">DEIS-MINSAL</div><p>Datos públicos de datos.gob.cl. Se descarga directo; el de 2026 se actualiza a diario.</p><span class="pl"><i></i>datos públicos</span></div>
+    <div class="gdc"><div class="h">Cada dato</div><div class="b">1.757<small>atenciones en la semana</small></div><svg viewBox="0 0 250 74" role="img" aria-label="Atenciones por día de una semana: 201, 299, 334, 254, 269, 193 y 207; suman 1.757"><rect x="0.0" y="24.7" width="26" height="31.3" fill="var(--pri)"/><text x="13.0" y="69" text-anchor="middle" style="font-size:11px;opacity:.6">L</text><text x="13.0" y="21.7" text-anchor="middle" style="font-size:10.5px;opacity:.75">201</text><rect x="36.5" y="9.4" width="26" height="46.6" fill="var(--pri)"/><text x="49.5" y="69" text-anchor="middle" style="font-size:11px;opacity:.6">M</text><text x="49.5" y="6.4" text-anchor="middle" style="font-size:10.5px;opacity:.75">299</text><rect x="73.0" y="4.0" width="26" height="52.0" fill="var(--pri)"/><text x="86.0" y="69" text-anchor="middle" style="font-size:11px;opacity:.6">M</text><text x="86.0" y="1.0" text-anchor="middle" style="font-size:10.5px;opacity:.75">334</text><rect x="109.5" y="16.5" width="26" height="39.5" fill="var(--pri)"/><text x="122.5" y="69" text-anchor="middle" style="font-size:11px;opacity:.6">J</text><text x="122.5" y="13.5" text-anchor="middle" style="font-size:10.5px;opacity:.75">254</text><rect x="146.0" y="14.1" width="26" height="41.9" fill="var(--pri)"/><text x="159.0" y="69" text-anchor="middle" style="font-size:11px;opacity:.6">V</text><text x="159.0" y="11.1" text-anchor="middle" style="font-size:10.5px;opacity:.75">269</text><rect x="182.5" y="26.0" width="26" height="30.0" fill="var(--acc)"/><text x="195.5" y="69" text-anchor="middle" style="font-size:11px;opacity:.6">S</text><text x="195.5" y="23.0" text-anchor="middle" style="font-size:10.5px;opacity:.75">193</text><rect x="219.0" y="23.8" width="26" height="32.2" fill="var(--acc)"/><text x="232.0" y="69" text-anchor="middle" style="font-size:11px;opacity:.6">D</text><text x="232.0" y="20.8" text-anchor="middle" style="font-size:10.5px;opacity:.75">207</text></svg><p>Un establecimiento, un día y una causa se resume a un establecimiento por semana. Ejemplo: Hospital Clínico Regional, 02 al 08-01-2023.</p><div class="ch"><span>total</span><span>edad (5 tramos)</span><span>tipo</span><span>comuna</span></div></div>
+    <div class="gdc"><div class="h">Establecimientos</div><div class="b">26</div><svg viewBox="0 0 250 40" role="img" aria-label="26 establecimientos: 4 hospitales, 10 SAR y 12 SAPU"><circle cx="8" cy="10" r="7.5" style="fill:var(--pri)"/><circle cx="27" cy="10" r="7.5" style="fill:var(--pri)"/><circle cx="46" cy="10" r="7.5" style="fill:var(--pri)"/><circle cx="65" cy="10" r="7.5" style="fill:var(--pri)"/><circle cx="84" cy="10" r="7.5" style="fill:var(--mid)"/><circle cx="103" cy="10" r="7.5" style="fill:var(--mid)"/><circle cx="122" cy="10" r="7.5" style="fill:var(--mid)"/><circle cx="141" cy="10" r="7.5" style="fill:var(--mid)"/><circle cx="160" cy="10" r="7.5" style="fill:var(--mid)"/><circle cx="179" cy="10" r="7.5" style="fill:var(--mid)"/><circle cx="198" cy="10" r="7.5" style="fill:var(--mid)"/><circle cx="217" cy="10" r="7.5" style="fill:var(--mid)"/><circle cx="236" cy="10" r="7.5" style="fill:var(--mid)"/><circle cx="8" cy="30" r="7.5" style="fill:var(--mid)"/><circle cx="27" cy="30" r="7.5" style="fill:var(--acc)"/><circle cx="46" cy="30" r="7.5" style="fill:var(--acc)"/><circle cx="65" cy="30" r="7.5" style="fill:var(--acc)"/><circle cx="84" cy="30" r="7.5" style="fill:var(--acc)"/><circle cx="103" cy="30" r="7.5" style="fill:var(--acc)"/><circle cx="122" cy="30" r="7.5" style="fill:var(--acc)"/><circle cx="141" cy="30" r="7.5" style="fill:var(--acc)"/><circle cx="160" cy="30" r="7.5" style="fill:var(--acc)"/><circle cx="179" cy="30" r="7.5" style="fill:var(--acc)"/><circle cx="198" cy="30" r="7.5" style="fill:var(--acc)"/><circle cx="217" cy="30" r="7.5" style="fill:var(--acc)"/><circle cx="236" cy="30" r="7.5" style="fill:var(--acc)"/></svg><div class="lg"><span><i style="background:var(--pri)"></i>4 hospitales</span><span><i style="background:var(--mid)"></i>10 SAR</span><span><i style="background:var(--acc)"></i>12 SAPU</span></div></div>
+    <div class="gdc"><div class="h">Período</div><div class="b">195<small>semanas</small></div><svg viewBox="0 0 250 52" role="img" aria-label="195 semanas: 52 en 2023, 52 en 2024, 52 en 2025 y 39 en 2026"><rect x="0.0" y="6" width="64.7" height="22" style="fill:var(--pri)" opacity="0.9"/><text x="32.3" y="45" text-anchor="middle" style="font-size:12px;opacity:.7">2023</text><rect x="66.7" y="6" width="64.7" height="22" style="fill:var(--pri)" opacity="0.65"/><text x="99.0" y="45" text-anchor="middle" style="font-size:12px;opacity:.7">2024</text><rect x="133.3" y="6" width="64.7" height="22" style="fill:var(--pri)" opacity="0.42"/><text x="165.7" y="45" text-anchor="middle" style="font-size:12px;opacity:.7">2025</text><rect x="200.0" y="6" width="48.0" height="22" style="fill:var(--acc)" opacity="1"/><text x="224.0" y="45" text-anchor="middle" style="font-size:12px;opacity:.7">2026*</text></svg><p>Del 02-01-2023 al 27-09-2026. * 2026 llega hasta la semana 39.</p></div>
+  </div>
+  <div class="gacli" data-a="fade" style="--d:.9s"><b>Para la jefatura</b><span>Son datos públicos que se actualizan a diario. El tablero se puede refrescar sin pedir planillas a cada establecimiento.</span></div>
+  <div class="gafu"><b>Fuente:</b> DEIS-MINSAL (repositoriodeis.minsal.cl y datos.gob.cl), archivos AtencionesUrgencia2023–2026. Cifras de resultados/tablas/tabla1. Elaboración propia. SAPU los Cerros (19-808) abre en 2026 y no entra.</div>
+</section>
+
+<!-- ═══════════ 4 · CALIDAD DE LOS DATOS ═══════════ -->
+<section class="slide" data-act="Datos y hallazgos" data-title="Calidad de los datos">
+  <div class="hd"><h1 data-a="rise">Calidad de los datos</h1>
+    <p class="lede" data-a="fade" style="--d:.25s">Revisamos duplicados, vacíos, totales y cobertura. Cada problema que encontramos tiene una regla escrita en el repositorio.</p></div>
+  <div class="row" style="gap:14px;margin-top:2px;align-items:center;--d:.3s" data-a="fade">
+    <span class="lbl" style="opacity:.5;font-size:11px">Lo que sí cuadra</span>
+    <span class="gachip"><i></i>0 duplicados</span>
+    <span class="gachip"><i></i>0 negativos ni vacíos</span>
+    <span class="gachip"><i></i>las 5 bandas de edad suman el total, en el 100 % de las filas</span>
+  </div>
+  <!-- Fuente de las tarjetas: resultados/tablas/tabla2_calidad_datos.csv (días sin fila 21 · 6 · 1 · 297; días con total 0: 11 · 12 · 9 · 24; id 34 − id 1: mín. −244, máx. +348) y anexo_semanas_anomalas.csv (cobertura 81 %, 13 de 26) -->
+  <div class="gdg c5" data-a="rise" style="--d:.45s">
+    <div class="gdq"><div class="h">Totales</div><div class="b">Dos totales que no coinciden</div><svg viewBox="0 0 240 70" role="img" aria-label="La causa 34 menos la causa 1 va de menos 244 a más 348 atenciones por día"><line x1="10" x2="230" y1="40" y2="40" stroke="rgba(27,42,50,.2)"/><rect x="27.6" y="32" width="186.1" height="16" style="fill:var(--acc)"/><line x1="104.3" x2="104.3" y1="22" y2="56" stroke="#1B2A32" stroke-width="1.6"/><text x="104.3" y="17" text-anchor="middle" style="font-size:11px;opacity:.7">0</text><text x="27.6" y="66" text-anchor="middle" style="font-size:12px;font-weight:600">−244</text><text x="213.7" y="66" text-anchor="middle" style="font-size:12px;font-weight:600">+348</text><text x="120" y="66" text-anchor="middle" style="font-size:10.5px;opacity:.6">causa 34 − causa 1, por día</text></svg><div class="f">La causa 1 coincide con sus 8 bloques el 100 % de los días. La 34 («demanda total») se aleja de ella entre −244 y +348 por día.</div><div class="a"><b>Qué hacemos</b>Usamos la causa 1 y no sumamos causas, porque hay subtotales. Falta confirmar qué mide la 34.</div></div>
+    <div class="gdq"><div class="h">Vacíos</div><div class="b">Días sin registro</div><svg viewBox="0 0 240 70" role="img" aria-label="Días sin registro: 21 en 2023, 6 en 2024, 1 en 2025 y 297 en 2026"><rect x="12" y="49.5" width="40" height="2.5" style="fill:var(--pri)"/><text x="32" y="45.5" text-anchor="middle" style="font-size:12px;font-weight:600">21</text><text x="32" y="66" text-anchor="middle" style="font-size:11px;opacity:.6">2023</text><rect x="68" y="50.0" width="40" height="2.0" style="fill:var(--pri)"/><text x="88" y="46.0" text-anchor="middle" style="font-size:12px;font-weight:600">6</text><text x="88" y="66" text-anchor="middle" style="font-size:11px;opacity:.6">2024</text><rect x="124" y="50.0" width="40" height="2.0" style="fill:var(--pri)"/><text x="144" y="46.0" text-anchor="middle" style="font-size:12px;font-weight:600">1</text><text x="144" y="66" text-anchor="middle" style="font-size:11px;opacity:.6">2025</text><rect x="180" y="16.0" width="40" height="36.0" style="fill:var(--acc)"/><text x="200" y="12.0" text-anchor="middle" style="font-size:12px;font-weight:600">297</text><text x="200" y="66" text-anchor="middle" style="font-size:11px;opacity:.6">2026</text></svg><div class="f">Establecimientos que un día no mandaron datos. En 2026 son 297 días, por rezago de carga del DEIS (16 establecimientos).</div><div class="a"><b>Qué hacemos</b>No se rellenan. Cada semana guarda cuántos días se reportaron.</div></div>
+    <div class="gdq"><div class="h">Ceros</div><div class="b">Días con total en cero</div><svg viewBox="0 0 240 70" role="img" aria-label="Días con total en cero: 11 en 2023, 12 en 2024, 9 en 2025 y 24 en 2026"><rect x="12" y="35.5" width="40" height="16.5" style="fill:var(--pri)"/><text x="32" y="31.5" text-anchor="middle" style="font-size:12px;font-weight:600">11</text><text x="32" y="66" text-anchor="middle" style="font-size:11px;opacity:.6">2023</text><rect x="68" y="34.0" width="40" height="18.0" style="fill:var(--pri)"/><text x="88" y="30.0" text-anchor="middle" style="font-size:12px;font-weight:600">12</text><text x="88" y="66" text-anchor="middle" style="font-size:11px;opacity:.6">2024</text><rect x="124" y="38.5" width="40" height="13.5" style="fill:var(--pri)"/><text x="144" y="34.5" text-anchor="middle" style="font-size:12px;font-weight:600">9</text><text x="144" y="66" text-anchor="middle" style="font-size:11px;opacity:.6">2025</text><rect x="180" y="16.0" width="40" height="36.0" style="fill:var(--acc)"/><text x="200" y="12.0" text-anchor="middle" style="font-size:12px;font-weight:600">24</text><text x="200" y="66" text-anchor="middle" style="font-size:11px;opacity:.6">2026</text></svg><div class="f">Días en que el total de atenciones quedó en cero, por año.</div><div class="a"><b>Qué hacemos</b>Se marcan en un anexo. No se borran.</div></div>
+    <div class="gdq"><div class="h">Identidad</div><div class="b">Códigos y nombres que cambian</div><svg viewBox="0 0 240 70" role="img" aria-label="El código 19-912 de 2023 pasa a 201018"><rect x="6" y="18" width="92" height="32" fill="rgba(255,255,255,.7)" stroke="rgba(27,42,50,.35)"/><text class="mn" x="52" y="39" text-anchor="middle" style="font-size:15px">19-912</text><text x="52" y="66" text-anchor="middle" style="font-size:11px;opacity:.6">2023</text><text x="120" y="40" text-anchor="middle" style="font-size:22px;fill:#0B4F6C">→</text><rect x="142" y="18" width="92" height="32" style="fill:var(--pri)"/><text class="mn" x="188" y="39" text-anchor="middle" style="font-size:15px;fill:#F4F9F9">201018</text><text x="188" y="66" text-anchor="middle" style="font-size:11px;opacity:.6">desde 2024</text></svg><div class="f">SAR Los Cerros pasa del código 19-912 (2023) a 201018. Los nombres también cambian de escritura entre años.</div><div class="a"><b>Qué hacemos</b>Se une por código y se usa el nombre más reciente.</div></div>
+    <div class="gdq"><div class="h">Cobertura</div><div class="b">Semanas a medio cargar</div><svg viewBox="0 0 240 70" role="img" aria-label="Cobertura de la semana: 81 por ciento; el mínimo es 95 por ciento"><rect x="10" y="26" width="220" height="18" fill="rgba(27,42,50,.08)"/><rect x="10" y="26" width="178.2" height="18" style="fill:var(--pri)"/><text x="18" y="39.5" style="font-size:13px;font-weight:600;fill:#F4F9F9">81 %</text><line x1="219.0" x2="219.0" y1="18" y2="52" stroke="#1B2A32" stroke-width="1.6" stroke-dasharray="3 2"/><text x="219.0" y="13" text-anchor="end" style="font-size:11px;opacity:.75">mínimo 95 %</text><text x="10" y="66" style="font-size:11px;opacity:.6">04-10: informaron 13 de 26</text></svg><div class="f">La semana del 28-09 al 04-10-2026 tenía el 81 % de los registros esperados.</div><div class="a"><b>Qué hacemos</b>Se descartan las semanas finales con menos del 95 %.</div></div>
+  </div>
+  <div class="gacli" data-a="fade" style="--d:.9s"><b>Para la jefatura</b><span>Una semana con datos a medio cargar no se muestra como si fuera una baja real de demanda.</span></div>
+  <div class="gafu"><b>Fuente:</b> DEIS-MINSAL, Atenciones de Urgencia 2023–2026 (datos.gob.cl); resultados/tablas/tabla2_calidad_datos.csv y anexo_semanas_anomalas.csv. La suma de los 8 bloques de la causa 1 se comprobó con data/processed/urgencias_gc_diario.parquet. Elaboración propia.</div>
+</section>
+
+<!-- ═══════════ 5 · DESCRIPTIVO · demanda en el tiempo ═══════════ -->
+<section class="slide" data-act="Datos y hallazgos" data-title="La demanda en el tiempo">
+  <div class="hd"><h1 data-a="rise">La demanda en el tiempo</h1>
+    <p class="lede" data-a="fade" style="--d:.25s">Total de las 7 comunas, 195 semanas: entre 16.306 y 28.953 atenciones por semana, con una media de 23.026.</p></div>
+  <div class="row" style="gap:46px;align-items:flex-start">
+    <div style="flex:0 0 880px;--d:.35s" data-a="fade">
+      <div class="gafig" id="figAnios"></div>
+    </div>
+    <div style="flex:1;min-width:0;--d:.5s" data-a="rise">
+      <!-- Fuente: tabla3_estadistica_objetivo.csv -->
+      <table class="gast">
+        <tr><th>Año</th><th>Sem.</th><th>Media</th><th>Mín.</th><th>Máx.</th><th>CV</th></tr>
+        <tr><td>2023</td><td>52</td><td>22.886</td><td>17.336</td><td>28.953</td><td>14,5 %</td></tr>
+        <tr><td>2024</td><td>52</td><td>23.374</td><td>16.306</td><td>27.130</td><td>13,0 %</td></tr>
+        <tr><td>2025</td><td>52</td><td>23.255</td><td>18.619</td><td>26.874</td><td>11,0 %</td></tr>
+        <tr><td>2026 *</td><td>39</td><td>22.443</td><td>18.456</td><td>27.242</td><td>11,2 %</td></tr>
+        <tr class="hl"><td>Total</td><td>195</td><td>23.026</td><td>16.306</td><td>28.953</td><td>12,6 %</td></tr>
+      </table>
+      <div class="gahl">
+        <div class="f"><span>En 2023 y 2024 la demanda cae en junio–julio: el mínimo anual (17.336 y 16.306) queda en esas semanas.</span></div>
+        <div class="f"><span>La autocorrelación a 1 semana es 0,87 y a 52 semanas, 0,58.</span></div>
+        <div class="f"><span>Para el modelo: usar las últimas semanas y la semana del año como variables.</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="gacli" data-a="fade" style="--d:.9s"><b>Para la jefatura</b><span>La demanda sube y baja con el calendario: el tablero debe mostrar cada semana frente a la misma época de años anteriores.</span></div>
+  <div class="gafu"><b>Fuente:</b> DEIS-MINSAL, Atenciones de Urgencia 2023–2026 (datos.gob.cl). IdCausa 1; 26 establecimientos de 7 comunas; semanas lun–dom completas. * 2026 hasta la semana 39 (27-09). Tablas 3 y 4a de resultados/tablas. Elaboración propia.</div>
+</section>
+
+<!-- ═══════════ 6 · DESCRIPTIVO · quién concentra la demanda ═══════════ -->
+<section class="slide" data-act="Datos y hallazgos" data-title="Quién concentra la demanda">
+  <div class="hd"><h1 data-a="rise">Quién concentra la demanda y a qué edades</h1>
+    <p class="lede" data-a="fade" style="--d:.25s">Un establecimiento por fila: a la izquierda, su media semanal de atenciones; a la derecha, cómo se reparten por rango de edad.</p></div>
+  <div class="gahm" id="gaHm" data-a="fade" style="--d:.35s"></div>
+  <div class="row" style="gap:26px;align-items:center;margin-top:8px;font-size:15.5px;flex-wrap:wrap;--d:.7s" data-a="fade">
+    <span class="gaen" style="margin:0"><span><i style="background:var(--pri)"></i>Hospital 27 %</span><span><i style="background:var(--mid)"></i>SAR 42 %</span><span><i style="background:var(--acc)"></i>SAPU 32 %</span><span style="opacity:.6">de las atenciones semanales</span></span>
+    <span style="opacity:.8">Menores de 1 año: 3,9 % en hospitales y 1,2 % en SAR y SAPU. 65 años y más: 19,0 % en hospitales, 14,9 % en SAR y 11,9 % en SAPU.</span>
+  </div>
+  <div class="gafu"><b>Fuente:</b> DEIS-MINSAL, Atenciones de Urgencia 2023–2026 (datos.gob.cl). IdCausa 1; media semanal 2023–2026 por establecimiento y porcentaje de sus atenciones en cada rango de edad (Menores_1, De_1_a_4, De_5_a_14, De_15_a_64, De_65_y_mas), calculado en presentacion/exportar_datos.py desde data/processed/urgencias_gc_semanal.parquet. Tabla 3b de resultados/tablas. Elaboración propia.</div>
+</section>
+
+<!-- ═══════════ 7b · DESCRIPTIVO · edades en el tiempo ═══════════ -->
+<section class="slide" data-act="Datos y hallazgos" data-title="Atenciones por rango de edad">
+  <div class="hd"><h1 data-a="rise">Atenciones por rango de edad</h1>
+    <p class="lede" data-a="fade" style="--d:.25s">Total de las 7 comunas, 195 semanas, separado por rango de edad. Arriba, las atenciones; abajo, el índice de cada rango.</p></div>
+  <div class="row" style="gap:38px;align-items:flex-start">
+    <div style="flex:0 0 940px;--d:.35s" data-a="fade"><div class="gafig" id="gaEd"></div></div>
+    <div style="flex:1;min-width:0;--d:.5s" data-a="rise">
+      <!-- Fuente: Trabajo_V3.ipynb, sección 12b (Figura 5 y tabla de bandas etarias); recalculado desde data/processed/urgencias_gc_semanal.parquet -->
+      <table class="gast" id="gaEdT"></table>
+      <div style="font-size:14px;line-height:1.45;opacity:.7;margin-top:12px">Índice 100 = media de ese rango en las 195 semanas. Invierno = semanas ISO 22 a 35 (franjas grises).</div>
+    </div>
+  </div>
+  <div class="gacli" data-a="fade" style="--d:.9s;margin-top:10px"><b>Para la jefatura</b><span>Todas las edades suben y bajan juntas durante el año, y todas bajan en invierno; los menores de 1 año son los que más bajan.</span></div>
+  <div class="gafu"><b>Fuente:</b> DEIS-MINSAL, Atenciones de Urgencia 2023–2026 (datos.gob.cl). IdCausa 1; suma de los 26 establecimientos; las 5 bandas de edad suman el total. Trabajo_V3.ipynb, sección 12b (Figura 5). Elaboración propia.</div>
+</section>
+
+
+<!-- ═══════════ 7 · MÉTODO ═══════════ -->
+<section class="slide" data-act="Método y camino" data-title="Cómo vamos a pronosticar">
+  <div class="hd"><h1 data-a="rise">Cómo vamos a pronosticar</h1>
+    <p class="lede" data-a="fade" style="--d:.25s"><b>Predicción</b> sobre una serie semanal, con horizonte de 4 semanas. Primero una regresión lineal; después, XGBoost.</p></div>
+  <div class="gafl" data-a="rise" style="--d:.35s">
+    <div class="bx"><div class="k">01 · Datos</div><h3>DEIS-MINSAL</h3><p>26 establecimientos de 7 comunas, serie semanal 2023–2026, total de atenciones de urgencia (causa 1).</p></div>
+    <div class="ar">→</div>
+    <div class="bx"><div class="k">02 · Variables</div><h3>Qué explica la demanda</h3><p>Tipo de establecimiento, estación del año y atenciones de hace 4 semanas. Otras variables, por definir.</p></div>
+    <div class="ar">→</div>
+    <div class="bx"><div class="k">03 · Modelos</div><h3>Lineal y XGBoost</h3><p><b>Regresión lineal:</b> ensayo hecho (R² 0,903). Sus errores quedan correlacionados en los rezagos 1 a 3, por el horizonte; desde el 4, −0,16.</p><p><b>XGBoost:</b> hiperparámetros afinados en validación temporal.</p></div>
+    <div class="ar">→</div>
+    <div class="bx todo"><div class="k">04 · Tablero</div><h3>Pronóstico a 4 semanas</h3><p>Por establecimiento, con su margen de error, en un dashboard para la jefatura.</p></div>
+  </div>
+  <div class="gamet" data-a="rise" style="--d:.55s">
+    <div><div class="h">Validación</div><p>Origen móvil: TimeSeriesSplit con 6 bloques de 8 semanas, solo dentro de las 183 semanas de modelado (hasta el 05-07-2026).</p></div>
+    <div><div class="h">Test</div><p>Las últimas 12 semanas (06-07 a 27-09-2026) se reservan y se usan una sola vez, al final.</p></div>
+    <div><div class="h">Cómo se elige</div><p>Se compara el error entre bloques. Si la mejora es pequeña frente a su dispersión, se elige el modelo más simple.</p></div>
+  </div>
+  <div class="gafu"><b>Fuente:</b> DEIS-MINSAL, Atenciones de Urgencia 2023–2026 (datos.gob.cl); Trabajo_V2.ipynb, sección 16b (resultados/tablas/tabla6_autocorrelacion_residuos.csv y tabla6b_residuos_por_establecimiento.csv): regresión con el dato de hace 4 semanas, errores del ajuste en las 183 semanas de modelado, mediana de los 26 establecimientos. Test: 06-07 a 27-09-2026, aún sin usar. Elaboración propia.</div>
+</section>
+
+<!-- ═══════════ 8 · CAMINO Y RIESGOS (lámina oscura de cierre) ═══════════ -->
+<section class="slide deep" data-act="Método y camino" data-title="Qué sigue y qué podría fallar">
+  <div class="netbg"></div>
+  <div style="position:relative;display:flex;flex-direction:column;flex:1">
+    <div class="hd"><h1 data-a="rise">Qué sigue y qué podría fallar</h1>
+      <p class="lede" data-a="fade" style="--d:.25s">Lo que viene hasta la entrega final y lo que podría complicarlo.</p></div>
+    <div class="row" style="gap:70px;align-items:flex-start;margin-top:6px">
+      <div style="flex:0 0 590px;--d:.35s" data-a="rise">
+        <div class="garl">
+          <div class="e now"><i></i><div><div class="h">Hoy · 8 de octubre</div><p>ETL, análisis descriptivo y baselines listos en un notebook y un repositorio.</p></div></div>
+          <div class="e next"><i></i><div><div class="h">Modelos con validación temporal</div><p>Regresión lineal y XGBoost a 4 semanas frente a los baselines; el test de 12 semanas se usa una sola vez.</p></div></div>
+          <div class="e next"><i></i><div><div class="h">De atenciones a horas médicas</div><p>El DEIS publica atenciones, no dotación: falta definir la regla o sumar otra fuente.</p></div></div>
+          <div class="e next"><i></i><div><div class="h">Dashboard</div><p>De la maqueta de hoy a un prototipo con el mejor modelo.</p></div></div>
+          <div class="e next"><i></i><div><div class="h">Informe y demostración</div><p>Entrega final del informe y demostración del tablero.</p></div></div>
+        </div>
+      </div>
+      <div class="garr" style="flex:1;min-width:0;--d:.5s" data-a="rise">
+        <div class="rk"><div class="h">Datos recientes incompletos</div><div class="si"><b>Si falta</b>La semana en curso llega a medio cargar y el tablero muestra una baja de demanda que no existe.</div><div class="re">Hoy: se descartan semanas con menos del 95 % de cobertura.</div></div>
+        <div class="rk"><div class="h">Las atenciones no son médicos</div><div class="si"><b>Si falta</b>El tablero dice cuántas atenciones vienen, pero no cuántas horas médicas reforzar.</div><div class="re">Pendiente: regla de conversión o una segunda fuente de datos.</div></div>
+        <div class="rk"><div class="h">Quiebres de nivel en un establecimiento</div><div class="si"><b>Si falta</b>Un modelo entrenado con el nivel antiguo subestima durante semanas, como pasaría con SAR Chiguayante (1.013 → 1.721 por semana).</div><div class="re">Se vigila con la validación temporal y el error por establecimiento.</div></div>
+      </div>
+    </div>
+    <div class="gaeq" data-a="fade" style="--d:.9s">
+      <span class="t">Equipo</span>
+      <span><b>Cristian Cárdenas</b> · extracción de la data en DEIS y repositorio en GitHub (v0.1.0, 1-oct)</span>
+      <span><b>Josefa Giusti</b> · carga de la data en Python</span>
+      <span><b>En conjunto</b> · código final (v0.2.0 a v0.4.0, 5 y 6-oct)</span>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ CIERRE ═══════════ -->
+<section class="slide accent reflect" data-act="Cierre" data-title="Gracias por su atención">
+  <div class="tag" data-a="fade"><div class="b" data-a="w"></div><div class="k">Fin de la presentación</div></div>
+  <div class="q" data-a="rise" style="--d:.2s">Gracias por su atención</div>
+  <div style="margin-top:46px;font-size:22px;line-height:1.5;opacity:.85" data-a="fade"><div style="--d:.5s">Cristian Cárdenas · Josefa Giusti</div><div style="opacity:.7;font-size:18px">BI-ML 2026-1 · Universidad de Concepción</div></div>
+</section>
+
+<!-- ═══════════ ANEXOS (no cuentan para el máximo de 8) ═══════════ -->
+<section class="slide" data-act="Anexos" data-title="Anexo A · Ranking completo">
+  <div class="hd"><h1 data-a="rise">Anexo A · Ranking completo</h1>
+    <p class="lede" data-a="fade" style="--d:.25s">Atenciones semanales medias por establecimiento y año (2026 hasta la semana 39).</p></div>
+  <!-- Fuente: tabla3b_media_semanal_establecimiento.csv -->
+  <div data-a="fade" style="--d:.3s"><table class="gatb" id="gaTb"></table></div>
+  <div class="gafu"><b>Fuente:</b> DEIS-MINSAL, Atenciones de Urgencia 2023–2026 (datos.gob.cl). IdCausa 1. resultados/tablas/tabla3b_media_semanal_establecimiento.csv. Var. 23–25: variación 2025 frente a 2023; Var. 26: 2026 frente a 2025, semanas 1–39. CV: coeficiente de variación semanal. Elaboración propia.</div>
+</section>
+
+<section class="slide" data-act="Anexos" data-title="Anexo B · Baselines por tipo y autocorrelación">
+  <div class="hd"><h1 data-a="rise">Anexo B · Baselines por tipo, a 4 semanas</h1>
+    <p class="lede" data-a="fade" style="--d:.25s">A 4 semanas no hay un solo ganador: el último valor conocido gana en los hospitales y el naive estacional, en SAR y SAPU.</p></div>
+  <div class="row" style="gap:70px;align-items:flex-start">
+    <div style="flex:1;--d:.3s" data-a="rise">
+      <div class="lbl" style="font-size:10.5px;opacity:.5;margin-bottom:10px">MAE por establecimiento-semana a 4 semanas · error relativo</div>
+      <table class="gast">
+        <tr><th>Modelo</th><th>Hospital</th><th>SAR</th><th>SAPU</th></tr>
+        <tr><td>Naive estacional (t−52)</td><td>128,5 · 8,3 %</td><td>79,9 · 8,2 %</td><td>72,8 · 12,0 %</td></tr>
+        <tr><td>Último valor conocido (naive)</td><td>117,9 · 7,7 %</td><td>99,0 · 10,2 %</td><td>94,1 · 15,5 %</td></tr>
+        <tr><td>Media móvil 4 semanas</td><td>128,7 · 8,4 %</td><td>101,8 · 10,5 %</td><td>101,7 · 16,7 %</td></tr>
+        <tr><td>Media del bloque (dummy)</td><td>147,0 · 9,5 %</td><td>113,0 · 11,7 %</td><td>97,6 · 16,0 %</td></tr>
+      </table>
+    </div>
+    <div style="flex:0 0 520px;--d:.45s" data-a="rise">
+      <div class="lbl" style="font-size:10.5px;opacity:.5;margin-bottom:10px">Autocorrelación semanal</div>
+      <table class="gast">
+        <tr><th>Rezago (sem.)</th><th>Total GC</th><th>Mediana estab.</th></tr>
+        <tr><td>1</td><td>0,87</td><td>0,80</td></tr><tr><td>2</td><td>0,72</td><td>0,67</td></tr>
+        <tr><td>3</td><td>0,54</td><td>0,54</td></tr><tr><td>4</td><td>0,36</td><td>0,41</td></tr>
+        <tr><td>8</td><td>−0,25</td><td>−0,04</td></tr><tr class="hl"><td>52</td><td>0,58</td><td>0,43</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="gafu"><b>Fuente:</b> DEIS-MINSAL, Atenciones de Urgencia 2023–2026 (datos.gob.cl). IdCausa 1. resultados/tablas/tabla5b_baselines_por_tipo.csv y tabla4a_autocorrelacion.csv. Elaboración propia.</div>
+</section>
+
+<section class="slide" data-act="Anexos" data-title="Anexo C · Decisiones técnicas">
+  <div class="hd"><h1 data-a="rise">Anexo C · Decisiones técnicas</h1>
+    <p class="lede" data-a="fade" style="--d:.25s">Registradas en el historial de versiones del README del repositorio.</p></div>
+  <!-- Fuente: README.md, historial de versiones -->
+  <div class="gadec" data-a="rise" style="--d:.3s">
+    <div class="r"><span class="v">0.1.0</span><span class="d">01-10-2026</span><span>Repositorio con código y datos, como pide el enunciado.</span></div>
+    <div class="r"><span class="v">0.2.0</span><span class="d">05-10-2026</span><span>Lectura con latin-1 y «;» por bloques; filtro por CodigoComuna; objetivo provisional IdCausa 1 sin sumar causas; semana lun–dom; el CSV crudo no se sube y se versiona el extracto.</span></div>
+    <div class="r"><span class="v">0.3.0</span><span class="d">05-10-2026</span><span>Se suman 2023, 2025 y 2026; SAR Los Cerros se unifica por cambio de código; anomalías marcadas, no borradas; baselines con TimeSeriesSplit(6, 8).</span></div>
+    <div class="r"><span class="v">0.3.1</span><span class="d">06-10-2026</span><span>Notebook legible (Trabajo_V2.ipynb), sin cambios de método: resultados idénticos byte a byte.</span></div>
+    <div class="r"><span class="v">0.4.0</span><span class="d">06-10-2026</span><span>EDA sobre toda la data (2023–2026); test reservado de 12 semanas (06-07 a 27-09-2026); semanas finales con menos del 95 % de cobertura se descartan.</span></div>
+  </div>
+  <div class="gafu" style="margin-top:20px"><b>Fuente:</b> README.md del repositorio (crizcar/ML_TrabajoSemestral), historial de versiones y decisiones. Limitación registrada: el EDA incluye el tramo de test y este no cubre el pico de invierno completo.</div>
+</section>
+
+</div></div>
+
+<div class="zone l" id="zl"></div>
+<div class="zone r" id="zr"></div>
+<div id="bar"></div>
+<div id="hud"><button id="bIdx">Índice · O</button><button id="bFs">Pantalla completa · F</button></div>
+<div id="idx"><h2>Índice</h2><div class="acts" id="idxActs"></div></div>
+
+<script>
+/*__DATOS__*/
+</script>
+
+<script>
+/* ═══════════════ MOTOR (plantilla presentacion-editorial) ═══════════════ */
+(function(){
+'use strict';
+const stage=document.getElementById('stage');
+const slides=[...stage.querySelectorAll('.slide')];
+let cur=0;
+
+function fit(){ const s=Math.min(innerWidth/1600,innerHeight/900); stage.style.transform='translate(-50%,-50%) scale('+s+')'; }
+addEventListener('resize',fit); fit();
+
+(function networks(){
+  let seed=20261015;
+  const rnd=()=>{seed=(seed*1664525+1013904223)%4294967296;return seed/4294967296;};
+  document.querySelectorAll('.netbg').forEach((host,idx)=>{
+    seed=20261015+idx*7717;
+    const W=1600,H=900,N=54,pts=[];
+    for(let i=0;i<N;i++) pts.push({x:rnd()*W,y:rnd()*H,r:1.4+rnd()*2.2,d:rnd()*6});
+    let ed='';
+    for(let i=0;i<N;i++)for(let j=i+1;j<N;j++){
+      const d=Math.hypot(pts[i].x-pts[j].x,pts[i].y-pts[j].y);
+      if(d<188) ed+='<line class="ed" x1="'+pts[i].x.toFixed(1)+'" y1="'+pts[i].y.toFixed(1)+'" x2="'+pts[j].x.toFixed(1)+
+        '" y2="'+pts[j].y.toFixed(1)+'" opacity="'+(0.22*(1-d/188)).toFixed(3)+'"/>';
+    }
+    let nd='';
+    pts.forEach((p,i)=>{ const hot=(i%11===0);
+      nd+='<circle class="nd'+(hot?' hot':'')+'" cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+'" r="'+p.r.toFixed(2)+
+        '" style="animation:ndPulse '+(5+p.d).toFixed(1)+'s ease-in-out infinite;animation-delay:-'+p.d.toFixed(1)+'s" opacity="'+(hot?.6:.3)+'"/>'; });
+    host.innerHTML='<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><g class="layer">'+ed+nd+'</g></svg>';
+  });
+})();
+
+function go(n,push){
+  n=Math.max(0,Math.min(slides.length-1,n));
+  if(n===cur && slides[cur].classList.contains('active')) return;
+  slides[cur].classList.remove('active');
+  cur=n;
+  slides[cur].classList.add('active');
+  document.getElementById('bar').style.width=((cur+1)/slides.length*100)+'%';
+  [...document.querySelectorAll('#idx a')].forEach((a,i)=>a.classList.toggle('cur',i===cur));
+  if(push!==false){ try{ history.replaceState(null,'','#'+(cur+1)); }catch(err){} }
+}
+const next=()=>go(cur+1), prev=()=>go(cur-1);
+
+addEventListener('keydown',e=>{
+  const k=e.key;
+  if(k==='ArrowRight'||k===' '||k==='PageDown'||k==='ArrowDown'){e.preventDefault();next();}
+  else if(k==='ArrowLeft'||k==='PageUp'||k==='ArrowUp'){e.preventDefault();prev();}
+  else if(k==='Home') go(0); else if(k==='End') go(slides.length-1);
+  else if(k==='f'||k==='F') toggleFs();
+  else if(k==='o'||k==='O') toggleIdx();
+  else if(k==='r'||k==='R') document.body.classList.toggle('limpio');   /* oculta las marcas «por revisar» */
+  else if(k==='Escape') idx.classList.remove('on');
+});
+
+function zoneTap(step){
+  return e=>{
+    const z=e.currentTarget; z.style.pointerEvents='none';
+    const el=document.elementFromPoint(e.clientX,e.clientY);
+    z.style.pointerEvents='';
+    const hit=el&&el.closest('button,label,a,input,[data-k]');
+    if(hit&&slides[cur].contains(hit)){
+      if(typeof hit.click==='function') hit.click(); else hit.dispatchEvent(new MouseEvent('click',{bubbles:true}));
+      return;
+    }
+    step();
+  };
+}
+document.getElementById('zr').onclick=zoneTap(next);
+document.getElementById('zl').onclick=zoneTap(prev);
+let tx=0;
+addEventListener('touchstart',e=>tx=e.changedTouches[0].clientX,{passive:true});
+addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-tx; if(Math.abs(d)>60)(d<0?next:prev)();},{passive:true});
+
+function toggleFs(){
+  if(!document.fullscreenElement){
+    const r=document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen;
+    if(r){ try{ const p=r.call(document.documentElement); if(p&&p.catch) p.catch(()=>{}); }catch(err){} }
+  } else document.exitFullscreen();
+}
+document.getElementById('bFs').onclick=toggleFs;
+
+const idx=document.getElementById('idx');
+function toggleIdx(){idx.classList.toggle('on');}
+document.getElementById('bIdx').onclick=toggleIdx;
+(function buildIdx(){
+  const acts=[];
+  slides.forEach((s,i)=>{ const a=s.dataset.act||'—'; let g=acts.find(x=>x.name===a);
+    if(!g){g={name:a,items:[]};acts.push(g);} g.items.push({i,t:s.dataset.title||''}); });
+  const wrap=document.getElementById('idxActs');
+  wrap.innerHTML=acts.map(g=>'<div><div class="act-t">'+g.name+'</div>'+
+    g.items.map(it=>'<a data-go="'+it.i+'"><b>'+String(it.i+1).padStart(2,'0')+'</b><span>'+it.t+'</span></a>').join('')+'</div>').join('');
+  wrap.onclick=e=>{const a=e.target.closest('a'); if(a){go(+a.dataset.go); idx.classList.remove('on');}};
+})();
+
+(function stayAwake(){
+  if(!('wakeLock' in navigator)) return;
+  let lock=null;
+  async function acquire(){ if(lock||!document.fullscreenElement) return;
+    try{ lock=await navigator.wakeLock.request('screen'); lock.addEventListener('release',()=>{lock=null;}); }catch(err){ lock=null; } }
+  async function drop(){ if(!lock) return; const l=lock; lock=null; try{ await l.release(); }catch(err){} }
+  document.addEventListener('fullscreenchange',()=>{ document.fullscreenElement?acquire():drop(); });
+  document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') acquire(); });
+})();
+
+const hud=document.getElementById('hud'); let t1,t2;
+function wake(){ hud.classList.add('show'); document.body.classList.remove('hide-cursor');
+  clearTimeout(t1);clearTimeout(t2);
+  t1=setTimeout(()=>hud.classList.remove('show'),2600);
+  t2=setTimeout(()=>document.body.classList.add('hide-cursor'),3400); }
+addEventListener('mousemove',wake); wake();
+
+go(Math.max(0,(parseInt(location.hash.slice(1))||1)-1),false);
+})();
+</script>
+
+<script>
+/* ═══════════════ GRÁFICOS Y MAQUETA (datos reales: DATOS, de exportar_datos.py) ═══════════════ */
+(function(){
+'use strict';
+function onActive(sec,enter,leave){
+  if(!sec) return; let was=false;
+  const check=()=>{ const on=sec.classList.contains('active');
+    if(on&&!was) enter(); else if(!on&&was&&leave) leave(); was=on; };
+  new MutationObserver(check).observe(sec,{attributes:true,attributeFilter:['class']});
+  check();
+}
+const slideOf=el=>el&&el.closest('section.slide');
+const $=(s,r)=>(r||document).querySelector(s);
+const fmt=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+const dm=s=>s.slice(8,10)+'-'+s.slice(5,7);
+const addDays=(s,n)=>{ const d=new Date(s+'T00:00:00Z'); d.setUTCDate(d.getUTCDate()+n); return d.toISOString().slice(0,10); };
+const C={pri:'#0B4F6C',mid:'#2E8B7E',acc:'#62B6CB',ink:'#1B2A32',gris:'#8A9AA2'};
+const TIPO_COL={Hospital:C.pri,SAR:C.mid,SAPU:C.acc};
+const NS='http://www.w3.org/2000/svg';
+const W=DATOS.semanas, NW=W.length, NM=DATOS.n_modelo;
+const media=a=>a.reduce((x,y)=>x+y,0)/a.length;
+function niceTicks(lo,hi,n){
+  const raw=(hi-lo)/n, p=Math.pow(10,Math.floor(Math.log10(raw))), f=raw/p;
+  const st=(f<1.5?1:f<3?2:f<7?5:10)*p, t=[];
+  for(let v=Math.ceil(lo/st)*st; v<=hi+1e-9; v+=st) t.push(v);
+  return t;
+}
+/* draw: prepara un trazo para la animación de entrada */
+function prepDraw(path){ const L=path.getTotalLength?path.getTotalLength():0;
+  path.setAttribute('stroke-dasharray',L); path.setAttribute('stroke-dashoffset',L); path.setAttribute('data-a','draw'); }
+
+/* ───────── MAQUETA DEL DASHBOARD (lámina 2) ───────── */
+(function maqueta(){
+  const sec=$('#sMaqueta'); if(!sec) return;
+  const HOR=4;   /* horizonte del pronóstico, en semanas */
+  const total={id:'total',nombre:'Total Gran Concepción',tipo:'26 establecimientos',comuna:'7 comunas',serie:DATOS.total};
+  {  /* MAE del naive a HOR semanas del total en los mismos 6 bloques de 8 semanas */
+    const ini=NM-48; let s=0; for(let t=ini;t<NM;t++) s+=Math.abs(total.serie[t]-total.serie[t-HOR]); total.mae=s/48; }
+  const lista=DATOS.est;
+  const tabs=['Hospital','SAR','SAPU'];
+  const tabsEl=$('#gaTabs'), listEl=$('#gaList');
+  let tabAct='Hospital', sel=total, held=false, timer=null;
+  tabsEl.innerHTML=tabs.map(t=>'<button type="button" data-t="'+t+'">'+t+'<i>'+lista.filter(e=>e.tipo===t).length+'</i></button>').join('');
+  function pintaLista(){
+    tabsEl.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t===tabAct));
+    const items=lista.filter(e=>e.tipo===tabAct).sort((a,b)=>b.media-a.media);
+    listEl.innerHTML=items.map(e=>'<button type="button" data-k="'+e.id+'">'+e.nombre+'</button>').join('');
+    marca();
+  }
+  function marca(){
+    sec.querySelectorAll('.gasel button[data-k]').forEach(b=>b.classList.toggle('on',b.dataset.k===sel.id));
+  }
+  function dibuja(){
+    const s=sel.serie, last=s[NW-1], mae=sel.mae, mu=media(s);
+    $('#gaNom').textContent=sel.nombre;
+    $('#gaSub').textContent=sel.tipo+' · '+sel.comuna;
+    $('#gaProy').innerHTML=fmt(last)+'<small>atenciones</small>';
+    $('#gaProyL').textContent='Proyección semana '+dm(addDays(W[NW-1],7*HOR))+' al '+dm(addDays(W[NW-1],7*HOR+6))+'-'+addDays(W[NW-1],7*HOR).slice(0,4);
+    $('#gaMae').innerHTML='±'+fmt(mae)+'<small>('+(mae/mu*100).toFixed(1).replace('.',',')+' %)</small>';
+    const d=(last/mu-1)*100;
+    $('#gaVs').innerHTML=(d>=0?'+':'−')+Math.abs(d).toFixed(0)+' %';
+    /* gráfico: últimas 52 semanas + la semana proyectada, HOR semanas después de la última */
+    const N=52, i0=NW-N, w=1020, h=Math.max(150,$('#gaChart').clientHeight||240), L=52,R=22,T=10,B=26;
+    const win=s.slice(i0), lo0=Math.min(...win,last-mae,mu), hi0=Math.max(...win,last+mae,mu);
+    const pad=(hi0-lo0)*.08, lo=lo0-pad, hi=hi0+pad;
+    const X=i=>L+(i-i0)/(N-1+HOR)*(w-L-R), Y=v=>T+(1-(v-lo)/(hi-lo))*(h-T-B);
+    let g='';
+    niceTicks(lo,hi,4).forEach(v=>{ g+='<line x1="'+L+'" x2="'+(w-R)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="rgba(27,42,50,.1)"/><text x="'+(L-8)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+fmt(v)+'</text>'; });
+    /* tramo de test reservado */
+    g+='<rect x="'+X(NM)+'" y="'+T+'" width="'+(X(NW-1)-X(NM))+'" height="'+(h-T-B)+'" fill="rgba(98,182,203,.13)"/>'+
+       '<text x="'+(X(NM)+6)+'" y="'+(T+13)+'" style="font-size:11px">tramo reservado (test)</text>';
+    /* meses */
+    for(let i=i0;i<NW;i++){ const dt=W[i]; if(+dt.slice(8,10)<=7 && (i===i0||W[i-1].slice(5,7)!==dt.slice(5,7))){
+      const m=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][+dt.slice(5,7)-1];
+      g+='<text x="'+X(i)+'" y="'+(h-6)+'" text-anchor="middle">'+m+(dt.slice(5,7)==='01'?' '+dt.slice(2,4):'')+'</text>'; } }
+    /* media */
+    g+='<line x1="'+L+'" x2="'+(w-R)+'" y1="'+Y(mu)+'" y2="'+Y(mu)+'" stroke="'+C.mid+'" stroke-dasharray="5 5" stroke-width="1.4"/>'+
+       '<text x="'+(w-R-4)+'" y="'+(Y(mu)-6)+'" text-anchor="end" style="fill:'+C.mid+'">media 2023–2026</text>';
+    /* serie */
+    let p=''; win.forEach((v,j)=>{ p+=(j?'L':'M')+X(i0+j).toFixed(1)+' '+Y(v).toFixed(1); });
+    g+='<path id="gaLn" d="'+p+'" fill="none" stroke="'+C.pri+'" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>';
+    /* proyección */
+    const xp=X(NW-1+HOR), xl=X(NW-1);
+    g+='<rect x="'+(xp-9)+'" y="'+Y(last+mae)+'" width="18" height="'+(Y(last-mae)-Y(last+mae))+'" fill="rgba(98,182,203,.34)" stroke="'+C.acc+'"/>'+
+       '<line x1="'+xl+'" y1="'+Y(last)+'" x2="'+xp+'" y2="'+Y(last)+'" stroke="'+C.acc+'" stroke-width="2.4" stroke-dasharray="4 4"/>'+
+       '<circle cx="'+xl+'" cy="'+Y(last)+'" r="4.5" fill="'+C.pri+'"/>'+
+       '<circle cx="'+xp+'" cy="'+Y(last)+'" r="6.5" fill="#fff" stroke="'+C.pri+'" stroke-width="2.4"/>'+
+       '<text x="'+(xp-14)+'" y="'+(Y(last+mae)-7)+'" text-anchor="end" style="fill:'+C.pri+';font-weight:600">proyección</text>';
+    $('#gaChart').innerHTML='<svg viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none" width="100%" height="100%">'+g+'</svg>';
+    const ln=$('#gaLn'); if(ln){ const Ln=ln.getTotalLength(); ln.style.strokeDasharray=Ln; ln.style.strokeDashoffset=Ln; ln.style.animation='drawIn 1.1s var(--ease) forwards'; }
+  }
+  function elige(s,fromUser){
+    sel=s; if(s.tipo&&tabs.includes(s.tipo)&&tabAct!==s.tipo){ tabAct=s.tipo; pintaLista(); } else marca();
+    dibuja();
+  }
+  const porId=id=>id==='total'?total:lista.find(e=>e.id===id);
+  sec.addEventListener('click',e=>{
+    const b=e.target.closest('.gasel button'); if(!b) return;
+    held=true; clearInterval(timer);
+    if(b.dataset.t){ tabAct=b.dataset.t; pintaLista(); return; }
+    if(b.dataset.k) elige(porId(b.dataset.k),true);
+  });
+  const ciclo=['total','18-100','18-912','18-812'];   /* total, hospital, SAR y SAPU */
+  let k=0;
+  onActive(sec,()=>{ held=false; k=0; tabAct='Hospital'; pintaLista(); elige(total);
+      clearInterval(timer); timer=setInterval(()=>{ if(held) return; k=(k+1)%ciclo.length; elige(porId(ciclo[k])); },4600); },
+    ()=>clearInterval(timer));
+  pintaLista(); elige(total);
+})();
+
+/* ───────── LÁMINA 5 · serie semanal por año ───────── */
+(function figAnios(){
+  const host=$('#figAnios'); if(!host) return;
+  const por={}; DATOS.iso.forEach((p,i)=>{ (por[p[0]]=por[p[0]]||[]).push([p[1],DATOS.total[i]]); });
+  const anios=[2023,2024,2025,2026];
+  const col={2023:C.acc,2024:C.mid,2025:C.gris,2026:C.pri};
+  const w=880,h=500,L=64,R=64,T=14,B=44, lo=14000, hi=30000;
+  const X=wk=>L+(wk-1)/52*(w-L-R), Y=v=>T+(1-(v-lo)/(hi-lo))*(h-T-B);
+  let g='';
+  /* invierno (jun–ago ≈ semanas 22–35) y tramo de test 2026 (semanas 28–39) */
+  g+='<rect x="'+X(22)+'" y="'+T+'" width="'+(X(35)-X(22))+'" height="'+(h-T-B)+'" fill="rgba(27,42,50,.055)"/>'+
+     '<text x="'+(X(22)+8)+'" y="'+(T+16)+'" style="font-size:12.5px;fill:rgba(27,42,50,.6)">invierno (jun–ago)</text>'+
+     '<rect x="'+X(28)+'" y="'+(h-B-30)+'" width="'+(X(39)-X(28))+'" height="30" fill="rgba(98,182,203,.28)"/>'+
+     '<text x="'+(X(28)+(X(39)-X(28))/2)+'" y="'+(h-B-11)+'" text-anchor="middle" style="font-size:12px;fill:#0B4F6C;font-weight:600">test 2026</text>';
+  [15000,20000,25000,30000].forEach(v=>{ g+='<line x1="'+L+'" x2="'+(w-R)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="rgba(27,42,50,.12)"/><text x="'+(L-10)+'" y="'+(Y(v)+4.5)+'" text-anchor="end" style="font-size:13px;fill:rgba(27,42,50,.65)">'+fmt(v)+'</text>'; });
+  const meses=[['ene',1],['feb',5],['mar',9],['abr',14],['may',18],['jun',22],['jul',27],['ago',31],['sep',36],['oct',40],['nov',44],['dic',49]];
+  meses.forEach(m=>{ g+='<text x="'+X(m[1])+'" y="'+(h-22)+'" style="font-size:13px;fill:rgba(27,42,50,.65)">'+m[0]+'</text>'; });
+  g+='<text x="'+(L+(w-L-R)/2)+'" y="'+(h-3)+'" text-anchor="middle" style="font-size:12.5px;fill:rgba(27,42,50,.55)">Semana del año (ISO) · atenciones de urgencia por semana</text>';
+  const ends=[];
+  anios.forEach(a=>{
+    const pts=por[a]; let p=''; pts.forEach((q,j)=>{ p+=(j?'L':'M')+X(q[0]).toFixed(1)+' '+Y(q[1]).toFixed(1); });
+    g+='<path class="gaPA" d="'+p+'" fill="none" stroke="'+col[a]+'" stroke-width="'+(a===2026?3.4:2.4)+'" stroke-linejoin="round" stroke-linecap="round"/>';
+    const q=pts[pts.length-1]; ends.push({a,x:X(q[0]),y:Y(q[1])});
+  });
+  ends.sort((p,q)=>p.y-q.y); for(let i=1;i<ends.length;i++) if(ends[i].y-ends[i-1].y<16) ends[i].y=ends[i-1].y+16;
+  ends.forEach(e=>{ g+='<text x="'+(e.x+8)+'" y="'+(e.y+4.5)+'" style="paint-order:stroke;stroke:#F4F9F9;stroke-width:4px;font-size:14px;font-weight:600;fill:'+(e.a===2025?'#5f7078':col[e.a]===C.acc?'#2f8aa0':col[e.a])+'">'+(e.a===2026?'2026 *':e.a)+'</text>'; });
+  host.innerHTML='<svg viewBox="0 0 '+w+' '+h+'">'+g+'</svg>';
+  host.querySelectorAll('.gaPA').forEach((p,i)=>{ prepDraw(p); p.style.setProperty('--d',(.45+i*.22)+'s'); p.style.animationDelay=(.45+i*.22)+'s'; });
+})();
+
+/* ───────── LÁMINA 6 · ranking + mezcla por rango de edad ───────── */
+(function edades(){
+  const host=$('#gaHm'); if(!host) return;
+  const RH=16, GAP=8, LW=470, TOP=24, XS=484, WS=924;
+  const orden={Hospital:0,SAR:1,SAPU:2};
+  const BN=['Menores de 1 año','1 a 4 años','5 a 14 años','15 a 64 años','65 años y más'];
+  const BC=['#62B6CB','#2E8B7E','#9CCFBF','#0B4F6C','#1B2A32'], BT=['#1B2A32','#fff','#1B2A32','#fff','#fff'];
+  /* mezcla total 2023–2026 (suma de las atenciones por rango en los 26 establecimientos) */
+  const E=DATOS.est.slice().sort((a,b)=>orden[a.tipo]-orden[b.tipo]||b.media-a.media);
+  const maxM=Math.max(...E.map(e=>e.media));
+  const ys=[]; let y=TOP; E.forEach((e,i)=>{ if(i&&e.tipo!==E[i-1].tipo) y+=GAP; ys.push(y); y+=RH; });
+  const H=y, pc=v=>v.toFixed(1).replace('.',',')+' %';
+  let html='<div class="ch" style="left:0">Atenciones por semana (media)</div><div class="ch" style="left:'+XS+'px">Rango de edad · % de las atenciones del establecimiento</div>';
+  E.forEach((e,i)=>{
+    html+='<div class="rw" style="top:'+ys[i]+'px"><span class="nm">'+e.nombre+'</span><span class="bar" style="width:'+(e.media/maxM*150).toFixed(0)+'px;background:'+TIPO_COL[e.tipo]+'"></span><span class="vv">'+fmt(e.media)+'</span></div>';
+    html+='<div class="seg" data-i="'+i+'" style="top:'+ys[i]+'px">'+e.edad.map((v,k)=>'<span style="width:'+v+'%;background:'+BC[k]+';color:'+BT[k]+'">'+(v>=4.5?v.toFixed(0)+'':'')+'</span>').join('')+'</div>';
+  });
+  html+='<div class="lg" style="top:'+(H+8)+'px">'+BN.map((n,k)=>'<span><i style="background:'+BC[k]+'"></i>'+n+'</span>').join('')+'<span style="opacity:.6">cifras en % de las atenciones del establecimiento</span></div>';
+  host.style.height=(H+36)+'px';
+  host.innerHTML=html+'<div class="gatip"></div>';
+  const tip=host.querySelector('.gatip');
+  host.querySelectorAll('.seg').forEach(sg=>{
+    sg.addEventListener('mousemove',ev=>{
+      const e=E[+sg.dataset.i], hr=host.getBoundingClientRect(), sc=hr.width/host.offsetWidth||1;
+      tip.innerHTML='<b>'+e.nombre+'</b><br>'+BN.map((n,k)=>n+': '+pc(e.edad[k])).join('<br>');
+      tip.style.left=Math.min(1408-260,(ev.clientX-hr.left)/sc+12)+'px'; tip.style.top=((ev.clientY-hr.top)/sc-96)+'px'; tip.style.opacity=1;
+    });
+    sg.addEventListener('mouseleave',()=>{ tip.style.opacity=0; });
+  });
+})();
+
+/* ───────── LÁMINA 7b · atenciones por rango de edad en el tiempo ───────── */
+(function edadesTiempo(){
+  const host=$('#gaEd'); if(!host||!DATOS.bandas) return;
+  const K=['Menores_1','De_1_a_4','De_5_a_14','De_15_a_64','De_65_y_mas'];
+  const N=['Menores de 1 año','1 a 4 años','5 a 14 años','15 a 64 años','65 años y más'];
+  const CL=['#62B6CB','#2E8B7E','#9CCFBF','#0B4F6C','#1B2A32'];
+  const B=DATOS.bandas, w=940, L=56, R=120, T=16, h1=226, h2=222, gap=34, xs=j=>L+j/(NW-1)*(w-L-R);
+  const H=T+h1+gap+h2+34, wk=DATOS.iso.map(p=>p[1]), inv=wk.map(v=>v>=22&&v<=35);
+  /* acumulados para el apilado */
+  const cum=K.map(()=>new Array(NW).fill(0)); for(let j=0;j<NW;j++){ let c=0; K.forEach((k,q)=>{ c+=B[k][j]; cum[q][j]=c; }); }
+  const ymax=Math.max(...cum[4])*1.06, Y1=v=>T+(1-v/ymax)*h1;
+  const idx=K.map(k=>{ const mu=media(B[k]); return B[k].map(v=>100*v/mu); });
+  const lo=Math.min(...idx.flat()), hi=Math.max(...idx.flat()), a2=lo-4, b2=hi+4, y2=T+h1+gap, Y2=v=>y2+(1-(v-a2)/(b2-a2))*h2;
+  let g='';
+  /* franjas de invierno y línea del test, en ambos paneles */
+  let j0=-1; const bandas=[]; inv.forEach((v,j)=>{ if(v&&j0<0) j0=j; if((!v||j===NW-1)&&j0>=0){ bandas.push([j0,v?j:j-1]); j0=-1; } });
+  [[T,h1],[y2,h2]].forEach(([y,h])=>{ bandas.forEach(([a,b])=>{ g+='<rect x="'+xs(a)+'" y="'+y+'" width="'+(xs(b)-xs(a))+'" height="'+h+'" fill="rgba(27,42,50,.07)"/>'; }); });
+  /* ejes */
+  niceTicks(0,ymax,4).forEach(v=>{ g+='<line x1="'+L+'" x2="'+(w-R)+'" y1="'+Y1(v)+'" y2="'+Y1(v)+'" stroke="rgba(27,42,50,.1)"/><text x="'+(L-8)+'" y="'+(Y1(v)+4)+'" text-anchor="end">'+fmt(v)+'</text>'; });
+  niceTicks(a2,b2,4).forEach(v=>{ g+='<line x1="'+L+'" x2="'+(w-R)+'" y1="'+Y2(v)+'" y2="'+Y2(v)+'" stroke="rgba(27,42,50,.1)"/><text x="'+(L-8)+'" y="'+(Y2(v)+4)+'" text-anchor="end">'+Math.round(v)+'</text>'; });
+  /* áreas apiladas (la banda de abajo primero) */
+  K.forEach((k,q)=>{ let d='M'+xs(0)+' '+Y1(q?cum[q-1][0]:0); for(let j=0;j<NW;j++) d+='L'+xs(j).toFixed(1)+' '+Y1(cum[q][j]).toFixed(1);
+    for(let j=NW-1;j>=0;j--) d+='L'+xs(j).toFixed(1)+' '+Y1(q?cum[q-1][j]:0).toFixed(1); g+='<path d="'+d+'Z" fill="'+CL[q]+'" opacity=".92"/>'; });
+  /* índice por banda */
+  g+='<line x1="'+L+'" x2="'+(w-R)+'" y1="'+Y2(100)+'" y2="'+Y2(100)+'" stroke="#1B2A32" stroke-opacity=".5" stroke-width="1"/>';
+  const et=[];
+  K.forEach((k,q)=>{ let d=''; idx[q].forEach((v,j)=>{ d+=(j?'L':'M')+xs(j).toFixed(1)+' '+Y2(v).toFixed(1); });
+    g+='<path d="'+d+'" fill="none" stroke="'+CL[q]+'" stroke-width="'+(q===0||q===1?2.2:2)+'" stroke-linejoin="round"/>'; et.push({y:Y2(idx[q][NW-1]),yl:Y2(idx[q][NW-1]),t:N[q],c:CL[q]}); });
+  et.sort((p,q)=>p.y-q.y); for(let i=1;i<et.length;i++) if(et[i].yl-et[i-1].yl<15) et[i].yl=et[i-1].yl+15;
+  et.forEach(e=>{ g+='<path d="M'+(w-R+4)+' '+e.y+'L'+(w-R+12)+' '+e.yl+'" stroke="'+e.c+'" fill="none"/><text x="'+(w-R+16)+'" y="'+(e.yl+4)+'" style="fill:'+e.c+';font-weight:600;font-size:12.5px">'+e.t+'</text>'; });
+  /* leyenda del apilado, a la derecha del panel superior (de arriba hacia abajo = 65+ … <1) */
+  [4,3,2,1,0].forEach((q,i)=>{ g+='<rect x="'+(w-R+16)+'" y="'+(T+6+i*18)+'" width="11" height="10" fill="'+CL[q]+'"/><text x="'+(w-R+33)+'" y="'+(T+15+i*18)+'" style="font-size:12.5px">'+N[q]+'</text>'; });
+  /* test y meses */
+  const xt=xs(NM); [[T,h1],[y2,h2]].forEach(([y,h])=>{ g+='<line x1="'+xt+'" x2="'+xt+'" y1="'+y+'" y2="'+(y+h)+'" stroke="#1B2A32" stroke-width="1.3" stroke-dasharray="4 3"/>'; });
+  g+='<text x="'+(xt-5)+'" y="'+(y2+h2-6)+'" text-anchor="end" style="font-size:11.5px">inicio del test</text>';
+  for(let j=0;j<NW;j++){ const m=+W[j].slice(5,7), d=+W[j].slice(8,10); if(d<=7&&[1,4,7,10].includes(m)){ g+='<text x="'+xs(j)+'" y="'+(y2+h2+18)+'" text-anchor="middle">'+['ene','','','abr','','','jul','','','oct'][m-1]+(m===1?' '+W[j].slice(2,4):'')+'</text>'; } }
+  g+='<text x="'+L+'" y="'+(T-5)+'" style="font-size:11px;letter-spacing:.14em;opacity:.55">ATENCIONES POR SEMANA</text><text x="'+L+'" y="'+(y2-6)+'" style="font-size:11px;letter-spacing:.14em;opacity:.55">ÍNDICE · 100 = MEDIA DE CADA RANGO</text>';
+  host.innerHTML='<svg viewBox="0 0 '+w+' '+H+'">'+g+'</svg>';
+  /* tabla de la derecha: participación e índice en invierno y en el resto del año */
+  const tot=K.reduce((s2,k)=>s2+B[k].reduce((x,y)=>x+y,0),0), pc=v=>v.toFixed(1).replace('.',',')+' %';
+  const mi=(q,f)=>{ let s2=0,c=0; idx[q].forEach((v,j)=>{ if(inv[j]===f){ s2+=v; c++; } }); return Math.round(s2/c); };
+  $('#gaEdT').innerHTML='<tr><th>Rango</th><th>% del total</th><th>Invierno</th><th>Resto</th></tr>'+
+    K.map((k,q)=>'<tr><td><i style="display:inline-block;width:10px;height:10px;margin-right:8px;background:'+CL[q]+'"></i>'+N[q]+'</td><td>'+pc(100*B[k].reduce((x,y)=>x+y,0)/tot)+'</td><td>'+mi(q,true)+'</td><td>'+mi(q,false)+'</td></tr>').join('');
+})();
+
+/* ───────── ANEXO A · tabla de ranking completo ───────── */
+(function anexoA(){
+  const t=$('#gaTb'); if(!t) return;
+  /* resultados/tablas/tabla3b_media_semanal_establecimiento.csv */
+  const R=[["Hospital Clínico Regional (Concepción)","Hospital","Concepción",1953.4,1912.2,2185.6,2088.4,11.9,-2.8,11.0],["Hospital Las Higueras","Hospital","Talcahuano",1857.3,1912.9,1999.6,1921.1,7.7,-3.0,8.7],["SAR Chiguayante","SAR","Chiguayante",1012.8,1720.7,1678.5,1616.9,65.7,-3.6,22.9],["Hospital San José de Coronel","Hospital","Coronel",1614.8,1508.7,1351.4,1305.3,-16.3,-2.0,14.9],["SAR Tucapel","SAR","Concepción",950.3,1151.9,1202.3,1248.7,26.5,7.5,16.4],["SAR Hualpencillo","SAR","Hualpén",1257.1,1259.8,1278.7,1166.6,1.7,-7.1,11.6],["SAPU Lagunillas","SAPU","Coronel",949.0,1032.5,1088.4,1094.9,14.7,4.4,17.5],["SAR San Pedro","SAR","San Pedro de la Paz",888.7,891.4,878.9,871.0,-1.1,1.5,13.5],["SAR Carlos Pinto Fierro","SAR","Coronel",905.2,942.0,914.4,843.5,1.0,-7.0,15.6],["SAR Boca Sur","SAR","San Pedro de la Paz",900.3,847.9,827.0,833.3,-8.1,3.0,14.5],["SAPU Loma Colorada","SAPU","San Pedro de la Paz",835.5,909.3,805.7,804.5,-3.6,3.7,22.1],["SAR Víctor Manuel Fernández","SAR","Concepción",920.8,875.2,811.1,724.0,-11.9,-10.3,14.8],["SAR Penco","SAR","Penco",661.5,681.8,710.0,708.7,7.3,5.2,15.0],["SAR San Vicente","SAR","Talcahuano",1049.9,725.6,687.5,696.8,-34.5,5.3,25.9],["SAPU Leonera","SAPU","Chiguayante",770.9,678.3,701.1,694.5,-9.1,3.1,18.7],["Hospital Penco Lirquén","Hospital","Penco",803.6,739.6,712.9,676.7,-11.3,-4.0,12.2],["SAR Los Cerros","SAR","Talcahuano",892.3,748.5,718.6,676.1,-19.5,-2.0,21.3],["SAPU Lorenzo Arenas","SAPU","Concepción",525.2,605.7,659.1,655.9,25.5,3.3,21.5],["SAPU Santa Sabina","SAPU","Concepción",647.1,663.0,630.2,544.8,-2.6,-14.4,22.2],["SAPU La Floresta","SAPU","Hualpén",532.0,555.3,541.4,533.5,1.8,2.1,21.8],["SAPU Alcalde Leocán Portus","SAPU","Talcahuano",601.2,590.4,558.1,524.0,-7.2,-2.3,20.4],["SAPU Yobilo","SAPU","Coronel",564.1,523.9,535.4,521.1,-5.1,1.6,20.1],["SAPU Talcahuano Sur","SAPU","Hualpén",628.7,612.1,535.2,489.1,-14.9,-5.9,22.9],["SAPU O'Higgins","SAPU","Concepción",318.1,426.0,448.8,439.9,41.1,-0.4,24.8],["SAPU Paulina Avendaño Pereda","SAPU","Talcahuano",439.0,430.9,405.7,396.3,-7.6,1.0,21.6],["SAPU Juan Soto Fernández","SAPU","Concepción",407.5,428.8,389.7,366.8,-4.4,-2.9,18.6]];
+  const f1=n=>n.toFixed(1).replace('.',','), sg=n=>(n>0?'+':n<0?'−':'')+Math.abs(n).toFixed(1).replace('.',',');
+  t.innerHTML='<tr><th>Establecimiento</th><th>Tipo</th><th>Comuna</th><th>2023</th><th>2024</th><th>2025</th><th>2026 *</th><th>Var. 23–25 %</th><th>Var. 26 %</th><th>CV %</th></tr>'+
+    R.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+f1(r[3])+'</td><td>'+f1(r[4])+'</td><td>'+f1(r[5])+'</td><td>'+f1(r[6])+'</td><td>'+sg(r[7])+'</td><td>'+sg(r[8])+'</td><td>'+f1(r[9])+'</td></tr>').join('');
+})();
+
+/* ───────── PORTADA · curvas de nivel (una por establecimiento) ───────── */
+(function portada(){
+  const cv=document.querySelector('.cvr-cv'); if(!cv) return;
+  const sec=slideOf(cv), ctx=cv.getContext('2d');
+  const FROM=0, TO=+sec.dataset.to||26, LABEL=false;
+  const W=1600,H=900,S=6,C=Math.ceil(W/S)+1,R=Math.ceil(H/S)+1,N=Math.max(2,TO-FROM+1);
+  let LO=.07,HI=1,ST=(HI-LO)/(N-1);
+  const css=getComputedStyle(document.documentElement);
+  const PAPER=css.getPropertyValue('--paper-rgb').trim(), INK=css.getPropertyValue('--pri-rgb').trim(), ACC=css.getPropertyValue('--acc-rgb').trim();
+  const HILLS=[{x:1110,y:350,s:175,a:1,T:61},{x:1450,y:650,s:140,a:.7,T:73},{x:820,y:175,s:118,a:.55,T:57},
+               {x:1500,y:150,s:108,a:.48,T:83},{x:1010,y:760,s:150,a:.42,T:67}];
+  const VEILS=[[330,620,640,.97],[200,90,200,.85],[1340,780,260,.92]];
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const g=new Float32Array(C*R);
+  let raf=0,t0=0,tA=0,last=0,on=false;
+  function field(t){
+    const hs=HILLS.map((h,i)=>({x:h.x+34*Math.sin(2*Math.PI*t/h.T+i), y:h.y+26*Math.cos(2*Math.PI*t/(h.T*1.3)+i*1.7),
+      a:h.a*(1+.05*Math.sin(2*Math.PI*t/(h.T*.8)+i)), k:1/(2*h.s*h.s)}));
+    for(let r=0;r<R;r++){const y=r*S;
+      for(let c=0;c<C;c++){const x=c*S; let f=0;
+        for(const h of hs){const dx=x-h.x,dy=y-h.y; f+=h.a*Math.exp(-(dx*dx+dy*dy)*h.k);}
+        f+=.06*Math.sin(x*.0061+t*.021)*Math.cos(y*.0053-t*.017)+.035*Math.sin((x*.6+y)*.0042+t*.013);
+        g[r*C+c]=f;}}
+  }
+  function draw(now){
+    const t=(now-t0)/1000, since=now-tA; field(reduce?0:t);
+    const paths=[]; for(let i=0;i<N;i++) paths.push(new Path2D());
+    for(let r=0;r<R-1;r++) for(let c=0;c<C-1;c++){
+      const va=g[r*C+c], vb=g[r*C+c+1], vc=g[(r+1)*C+c+1], vd=g[(r+1)*C+c];
+      const mn=Math.min(va,vb,vc,vd), mx=Math.max(va,vb,vc,vd);
+      const i0=Math.max(0,Math.ceil((mn-LO)/ST)), i1=Math.min(N-1,Math.floor((mx-LO)/ST));
+      const x=c*S, y=r*S;
+      for(let i=i0;i<=i1;i++){
+        const L=LO+i*ST, k=(va>=L?8:0)|(vb>=L?4:0)|(vc>=L?2:0)|(vd>=L?1:0);
+        if(k===0||k===15) continue;
+        const T=()=>[x+S*(L-va)/(vb-va),y], Rt=()=>[x+S,y+S*(L-vb)/(vc-vb)],
+              B=()=>[x+S*(L-vd)/(vc-vd),y+S], Lf=()=>[x,y+S*(L-va)/(vd-va)];
+        let segs;
+        switch(k){case 1:case 14:segs=[[Lf(),B()]];break;case 2:case 13:segs=[[B(),Rt()]];break;
+          case 3:case 12:segs=[[Lf(),Rt()]];break;case 4:case 11:segs=[[T(),Rt()]];break;
+          case 6:case 9:segs=[[T(),B()]];break;case 7:case 8:segs=[[Lf(),T()]];break;
+          case 5:segs=[[Lf(),T()],[B(),Rt()]];break;case 10:segs=[[T(),Rt()],[Lf(),B()]];break;}
+        for(const [p,q] of segs){ paths[i].moveTo(p[0],p[1]); paths[i].lineTo(q[0],q[1]); }
+      }
+    }
+    ctx.setTransform(2,0,0,2,0,0);
+    ctx.fillStyle='rgb('+PAPER+')'; ctx.fillRect(0,0,W,H);
+    const rev=i=>{ if(reduce) return 1; const v=Math.min(1,Math.max(0,(since-250-i*75)/800)); return v*v*(3-2*v); };
+    for(let i=0;i<N;i++){
+      const a=rev(i); if(a<=0) continue;
+      if(i===N-1){ctx.strokeStyle='rgba('+ACC+','+a+')'; ctx.lineWidth=2.2;}
+      else if(i%5===0){ctx.strokeStyle='rgba('+INK+','+(.42*a)+')'; ctx.lineWidth=1.05;}
+      else {ctx.strokeStyle='rgba('+INK+','+(.2*a)+')'; ctx.lineWidth=.75;}
+      ctx.stroke(paths[i]);
+    }
+    VEILS.forEach(([x,y,rr,o])=>{ const gr=ctx.createRadialGradient(x,y,0,x,y,rr);
+      gr.addColorStop(0,'rgba('+PAPER+','+o+')'); gr.addColorStop(.55,'rgba('+PAPER+','+(o*.8)+')');
+      gr.addColorStop(1,'rgba('+PAPER+',0)'); ctx.fillStyle=gr; ctx.fillRect(0,0,W,H); });
+  }
+  function loop(now){ if(!on) return; if(now-last>48||now-tA<3400){ last=now; draw(now); } if(!reduce) raf=requestAnimationFrame(loop); }
+  (function levels(){ field(0); let mx=-1e9; for(let k=0;k<g.length;k++) if(g[k]>mx) mx=g[k]; HI=mx-.035; LO=.1; ST=(HI-LO)/(N-1); })();
+  const start=()=>{ on=true; if(!t0) t0=performance.now(); tA=performance.now(); cancelAnimationFrame(raf);
+    (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(()=>{ raf=requestAnimationFrame(loop); if(reduce) draw(performance.now()); }); };
+  onActive(sec,start,()=>{ on=false; cancelAnimationFrame(raf); });
+})();
+
+})();
+</script>
+</body>
+</html>
