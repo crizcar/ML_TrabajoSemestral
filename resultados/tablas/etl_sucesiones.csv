@@ -1,0 +1,9 @@
+﻿codigo_antiguo,nombre_antiguo,codigo_nuevo,nombre_nuevo,codigo_actual,comuna,ultimo_dia_antiguo,primer_dia_nuevo,variacion_neta_%,metodo,ventana_en_pandemia
+18-305,Centro de Salud Familiar  Víctor Manuel Fernández,18-902,SAR Víctor Manuel Fernández,18-902,Concepción,2017-03-31,2017-04-01,9.7,8 semanas antes del cambio vs las mismas del año siguiente,False
+19-304,Centro de Salud Familiar Penco,19-804,SAR Penco,19-804,Penco,2017-12-31,2018-01-01,40.2,8 semanas desde el cambio vs las mismas del año anterior,False
+18-807,SAPU Chiguayante,18-912,SAR Chiguayante,18-912,Chiguayante,2019-06-03,2019-06-04,10.6,8 semanas desde el cambio vs las mismas del año anterior,False
+18-808,SAPU San Pedro de La Paz,18-913,SAR San Pedro,18-913,San Pedro de la Paz,2019-06-04,2019-06-05,-0.1,8 semanas desde el cambio vs las mismas del año anterior,False
+18-802,SAPU-Boca Sur,18-924,SAR Boca Sur,18-924,San Pedro de la Paz,2019-12-31,2020-01-01,-2.8,8 semanas desde el cambio vs las mismas del año anterior,False
+19-310,Centro de Salud Familiar La Floresta,19-986,SAPU La Floresta,19-986,Hualpén,2019-12-31,2020-01-01,0.7,8 semanas desde el cambio vs las mismas del año anterior,False
+19-808,SAPU los Cerros,19-912,SAR Los Cerros,201018,Talcahuano,2021-03-01,2021-03-02,6.8,8 semanas desde el cambio vs las mismas del año anterior,True
+19-912,SAR Los Cerros,201018,SAR Los Cerros,201018,Talcahuano,2023-12-31,2024-01-01,-22.3,8 semanas desde el cambio vs las mismas del año anterior,False

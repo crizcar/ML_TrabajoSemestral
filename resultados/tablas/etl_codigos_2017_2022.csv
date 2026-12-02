@@ -1,0 +1,53 @@
+﻿IdEstablecimiento,nombre,tipo,desde,hasta,CodigoComuna,comuna,en_7_comunas,en_2023_2026,sucesor
+18-807,SAPU Chiguayante,SAPU,2017-01-01,2019-06-03,8103,Chiguayante,True,False,18-912
+18-814,SAPU-Leonera,SAPU,2017-01-01,2022-12-31,8103,Chiguayante,True,True,
+18-912,SAR Chiguayante,SAR,2019-05-08,2022-12-31,8103,Chiguayante,True,True,
+18-100,Hospital Clínico Regional Dr. Guillermo Grant Benavente (Concepción),Hospital,2017-01-01,2022-12-31,8101,Concepción,True,True,
+18-305,Centro de Salud Familiar  Víctor Manuel Fernández,SAPU,2017-01-01,2018-01-21,8101,Concepción,True,False,18-902
+201078,"SAPU CESFAM O""HIGGINS",SAPU,2021-06-27,2022-12-31,8101,Concepción,True,True,
+18-810,SAPU Juan Soto Fernández,SAPU,2017-01-01,2022-12-31,8101,Concepción,True,True,
+18-809,SAPU-Lorenzo Arenas,SAPU,2017-01-01,2022-12-31,8101,Concepción,True,True,
+18-817,SAPU-Santa Sabina,SAPU,2017-01-01,2022-12-31,8101,Concepción,True,True,
+18-806,SAR Tucapel,SAR,2017-01-01,2022-12-31,8101,Concepción,True,True,
+18-902,SAR Víctor Manuel Fernández,SAR,2017-03-10,2022-12-31,8101,Concepción,True,True,
+18-105,Hospital San José (Coronel),Hospital,2017-01-01,2022-12-31,8102,Coronel,True,True,
+18-813,SAPU Yobilo,SAPU,2017-01-01,2022-12-31,8102,Coronel,True,True,
+18-812,SAPU-Lagunillas,SAPU,2017-01-01,2022-12-31,8102,Coronel,True,True,
+19-310,Centro de Salud Familiar La Floresta,SAPU,2017-01-01,2019-12-31,8112,Hualpén,True,False,19-986
+19-986,SAPU La Floresta,SAPU,2020-01-01,2022-12-31,8112,Hualpén,True,True,
+19-809,SAPU Talcahuano Sur,SAPU,2017-01-01,2022-12-31,8112,Hualpén,True,True,
+19-801,SAR Hualpencillo,SAR,2017-01-01,2022-12-31,8112,Hualpén,True,True,
+19-102,Hospital Penco - Lirquén,Hospital,2017-01-01,2022-12-31,8107,Penco,True,True,
+19-304,Centro de Salud Familiar Penco,SAPU,2017-01-01,2017-12-31,8107,Penco,True,False,19-804
+19-804,SAR Penco,SAR,2018-01-01,2022-12-31,8107,Penco,True,True,
+18-818,SAPU Loma Colorada,SAPU,2017-01-01,2022-12-31,8108,San Pedro de la Paz,True,True,
+18-808,SAPU San Pedro de La Paz,SAPU,2017-01-01,2019-07-11,8108,San Pedro de la Paz,True,False,18-913
+18-802,SAPU-Boca Sur,SAPU,2017-01-01,2019-12-31,8108,San Pedro de la Paz,True,False,18-924
+18-924,SAR Boca Sur,SAR,2020-01-01,2022-12-31,8108,San Pedro de la Paz,True,True,
+18-913,SAR San Pedro,SAR,2019-06-02,2022-12-31,8108,San Pedro de la Paz,True,True,
+19-100,Hospital Las Higueras (Talcahuano),Hospital,2017-01-01,2022-12-31,8110,Talcahuano,True,True,
+19-807,SAPU Alcalde Leocán Portus,SAPU,2017-01-01,2022-12-31,8110,Talcahuano,True,True,
+19-808,SAPU Los Cerros,SAPU,2017-01-01,2021-04-27,8110,Talcahuano,True,True,19-912
+19-803,SAPU Paulina Avendaño Pereda,SAPU,2017-01-01,2022-12-31,8110,Talcahuano,True,True,
+19-912,SAR Los Cerros,SAR,2021-03-01,2022-12-31,8110,Talcahuano,True,False,201018
+19-802,SAR San Vicente,SAR,2017-01-01,2022-12-31,8110,Talcahuano,True,True,
+18-107,Hospital Clorinda Avello (Santa Juana),Hospital,2017-01-01,2022-12-31,8109,(fuera de las 7 comunas),False,False,
+18-108,Hospital de Florida,Hospital,2017-01-01,2022-12-31,8104,(fuera de las 7 comunas),False,False,
+18-106,Hospital de Lota,Hospital,2017-01-01,2022-12-31,8106,(fuera de las 7 comunas),False,False,
+19-101,Hospital de Tomé,Hospital,2017-01-01,2022-12-31,8111,(fuera de las 7 comunas),False,False,
+19-305,Centro de Salud Familiar  Dr. Alberto Reyes,SAPU,2017-01-01,2017-12-31,8111,(fuera de las 7 comunas),False,False,
+19-306,Centro de Salud Familiar Bellavista,SAPU,2017-01-01,2019-12-31,8111,(fuera de las 7 comunas),False,False,
+18-325,Centro de Salud Familiar Juan Cartes Arias,SAPU,2017-01-01,2019-12-31,8106,(fuera de las 7 comunas),False,False,
+201085,SAPU Aviador Acevedo,SAPU,2021-07-01,2022-12-31,5801,(fuera de las 7 comunas),False,False,
+19-900,SAPU Bellavista,SAPU,2020-01-01,2022-12-31,8111,(fuera de las 7 comunas),False,False,
+201069,SAPU CARLOS IBAÑEZ,SAPU,2021-06-05,2022-12-31,12101,(fuera de las 7 comunas),False,False,
+201063,SAPU DR. AGUSTIN CRUZ MELO,SAPU,2021-01-01,2022-12-31,13108,(fuera de las 7 comunas),False,False,
+201079,SAPU Dr. Juan Lozic Perez,SAPU,2021-06-30,2022-12-31,12401,(fuera de las 7 comunas),False,False,
+18-826,SAPU-Hualqui,SAPU,2017-01-01,2022-12-31,8105,(fuera de las 7 comunas),False,False,
+201067,SAR Ancud,SAR,2021-06-01,2022-12-31,10202,(fuera de las 7 comunas),False,False,
+19-805,SAR Dr. Alberto Reyes,SAR,2018-01-01,2022-12-31,8111,(fuera de las 7 comunas),False,False,
+18-977,SAR Dr. Juan Cartes Arias,SAR,2020-01-01,2022-12-31,8106,(fuera de las 7 comunas),False,False,
+201070,SAR Quillota,SAR,2021-07-01,2022-12-31,5501,(fuera de las 7 comunas),False,False,
+201038,SUR Calle Larga,SUR,2022-01-01,2022-12-31,5302,(fuera de las 7 comunas),False,False,
+19-911,SUR Dichato,SUR,2021-01-01,2022-12-31,8111,(fuera de las 7 comunas),False,False,
+201043,SUR La Huerta de Hualañé,SUR,2021-04-06,2022-12-31,7302,(fuera de las 7 comunas),False,False,

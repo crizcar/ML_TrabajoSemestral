@@ -1,0 +1,15 @@
+﻿Chequeo,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026
+Formato del archivo,"Access (.mdb), 15 columnas","Access (.mdb), 15 columnas","Access (.mdb), 15 columnas","CSV, 15 columnas, sin encabezado","CSV, 15 columnas","CSV, 15 columnas","CSV, 21 columnas","CSV, 21 columnas","CSV, 21 columnas","CSV, 21 columnas"
+Filas (país),4.455.127,4.488.935,4.550.877,6.446.646,8.816.240,8.926.307,8.899.080,8.973.229,9.142.479,7.092.918
+Filas (7 comunas),235.980,235.521,235.386,281.365,357.360,365.000,378.760,380.400,380.010,293.109
+Establecimientos,24,24,24,24,25,25,26,26,26,26
+Causas (IdCausa),27,27,27,40,40,40,40,40,41,41
+"Duplicados (establecimiento, fecha, causa)",0,0,0,0,0,0,0,0,0,0
+Causas por establecimiento-día,27–27,27–27,27–27,27–40,40–40,40–40,40–40,40–40,40–41,41–41
+Establecimiento-días sin fila (n.º establecimientos),20 (7),37 (14),42 (9),16 (5),14 (3),0 (0),21 (6),6 (3),1 (1),21 (7)
+Días con causa 1 = 0,19,20,36,17,6,3,11,12,9,18
+Filas con suma de bandas ≠ Total,0,0,0,0,0,0,0,0,0,0
+Negativos o NaN en Total/bandas,0,0,0,0,0,0,0,0,0,0
+% días causa 1 = suma de 2+12+18+21+29+30+31+36,100.0 %,100.0 %,100.0 %,97.2 %,100.0 %,100.0 %,100.0 %,100.0 %,100.0 %,100.0 %
+Componentes de la causa 1 ausentes,"30, 31, 36","30, 31, 36","30, 31, 36",ninguno,ninguno,ninguno,ninguno,ninguno,ninguno,ninguno
+Causa 34 − causa 1: media,sin causa 34,sin causa 34,sin causa 34,-12.7,-1.8,9.8,7.8,8.7,9.5,9.1
