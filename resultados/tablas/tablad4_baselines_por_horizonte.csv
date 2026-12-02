@@ -1,0 +1,29 @@
+h,metodo,MAE,WAPE_%,sesgo_%,n
+1,Mismo día de la semana más reciente,18.57,14.46,-0.12,18880
+1,Mismo día del año pasado (t−364),22.72,17.69,-0.74,18880
+2,Mismo día de la semana más reciente,18.58,14.46,-0.11,18854
+2,Mismo día del año pasado (t−364),22.72,17.69,-0.73,18854
+3,Mismo día de la semana más reciente,18.58,14.46,-0.1,18828
+3,Mismo día del año pasado (t−364),22.71,17.68,-0.71,18828
+4,Mismo día de la semana más reciente,18.58,14.46,-0.09,18802
+4,Mismo día del año pasado (t−364),22.71,17.67,-0.7,18802
+5,Mismo día de la semana más reciente,18.58,14.45,-0.07,18776
+5,Mismo día del año pasado (t−364),22.71,17.67,-0.68,18776
+6,Mismo día de la semana más reciente,18.58,14.45,-0.06,18750
+6,Mismo día del año pasado (t−364),22.71,17.67,-0.67,18750
+7,Mismo día de la semana más reciente,18.59,14.46,-0.04,18724
+7,Mismo día del año pasado (t−364),22.72,17.67,-0.66,18724
+8,Mismo día de la semana más reciente,20.05,15.59,-0.23,18703
+8,Mismo día del año pasado (t−364),22.74,17.69,-0.65,18703
+9,Mismo día de la semana más reciente,20.05,15.59,-0.22,18677
+9,Mismo día del año pasado (t−364),22.74,17.68,-0.64,18677
+10,Mismo día de la semana más reciente,20.02,15.57,-0.19,18651
+10,Mismo día del año pasado (t−364),22.71,17.66,-0.62,18651
+11,Mismo día de la semana más reciente,19.99,15.54,-0.14,18625
+11,Mismo día del año pasado (t−364),22.69,17.65,-0.59,18625
+12,Mismo día de la semana más reciente,19.96,15.52,-0.1,18599
+12,Mismo día del año pasado (t−364),22.66,17.62,-0.55,18599
+13,Mismo día de la semana más reciente,19.94,15.51,-0.07,18573
+13,Mismo día del año pasado (t−364),22.65,17.61,-0.52,18573
+14,Mismo día de la semana más reciente,19.93,15.49,-0.03,18547
+14,Mismo día del año pasado (t−364),22.65,17.61,-0.5,18547

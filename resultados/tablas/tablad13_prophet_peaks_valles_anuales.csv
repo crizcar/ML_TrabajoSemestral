@@ -1,0 +1,23 @@
+serie,tipo,fecha,efecto_%
+Gran Concepción,Valle,22-feb,-15.9
+Gran Concepción,Peak,22-mar,7.0
+Gran Concepción,Peak,28-may,9.4
+Gran Concepción,Valle,26-jul,-8.4
+Gran Concepción,Peak,26-sep,11.3
+Hospital,Valle,21-feb,-10.0
+Hospital,Peak,03-may,6.5
+Hospital,Valle,24-jul,-8.8
+Hospital,Peak,03-oct,9.3
+Hospital,Valle,20-dic,-8.3
+SAR,Valle,22-ene,-13.6
+SAR,Peak,22-mar,8.2
+SAR,Valle,10-abr,-0.5
+SAR,Peak,27-may,9.3
+SAR,Valle,26-jul,-8.5
+SAR,Peak,24-sep,10.0
+SAPU,Valle,22-feb,-24.3
+SAPU,Peak,23-mar,10.6
+SAPU,Valle,12-abr,-2.2
+SAPU,Peak,29-may,12.1
+SAPU,Valle,25-jul,-9.4
+SAPU,Peak,24-sep,14.9

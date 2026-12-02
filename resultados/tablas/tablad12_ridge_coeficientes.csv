@@ -1,0 +1,21 @@
+variable,coeficiente
+cat__grupo_feriado_Año Nuevo,-0.1913
+num__f_dow4,0.1029
+cat__grupo_feriado_1 de mayo,0.0777
+cat__grupo_feriado_Otro feriado,0.0744
+num__f_m7,0.0677
+cat__mes_3,0.0656
+cat__mes_5,0.0628
+num__missingindicator_f_m7,-0.046
+num__f_364,0.0372
+num__missingindicator_resp_tend,0.037
+cat__grupo_feriado_Semana Santa,0.0316
+cat__dow_4,-0.0304
+num__sen1,-0.0296
+cat__mes_12,-0.0294
+cat__mes_9,-0.0271
+cat__dow_6,0.0268
+num__resp_cuota28,-0.0247
+num__int_364_regimen,0.0232
+cat__mes_10,-0.0227
+num__f_estac_364,0.0214

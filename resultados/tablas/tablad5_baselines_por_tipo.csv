@@ -1,0 +1,7 @@
+tipo,metodo,MAE,WAPE_%,sesgo_%,n
+Hospital,Mismo día de la semana más reciente,27.73,12.59,-0.0,40404
+Hospital,Mismo día del año pasado (t−364),31.22,14.17,-0.35,40404
+SAPU,Mismo día de la semana más reciente,15.38,17.37,-0.21,120834
+SAPU,Mismo día del año pasado (t−364),18.45,20.83,-0.45,120834
+SAR,Mismo día de la semana más reciente,20.56,14.72,-0.11,100751
+SAR,Mismo día del año pasado (t−364),24.39,17.46,-0.97,100751

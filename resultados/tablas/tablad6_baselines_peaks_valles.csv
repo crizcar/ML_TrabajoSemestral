@@ -1,0 +1,7 @@
+dia,metodo,MAE,WAPE_%,sesgo_%,n
+Normal,Mismo día de la semana más reciente,18.12,14.04,-0.64,201452
+Normal,Mismo día del año pasado (t−364),20.63,15.98,-0.47,201452
+Peak (> P90),Mismo día de la semana más reciente,23.02,12.64,-8.99,28074
+Peak (> P90),Mismo día del año pasado (t−364),34.05,18.7,-15.79,28074
+Valle (< P10),Mismo día de la semana más reciente,23.23,29.49,23.0,32463
+Valle (< P10),Mismo día del año pasado (t−364),25.75,32.69,27.91,32463

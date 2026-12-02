@@ -1,0 +1,22 @@
+dia,metodo,MAE,WAPE_%,sesgo_%,n
+Normal,Mismo día de la semana más reciente,18.12,14.04,-0.64,201452
+Normal,Mismo día del año pasado (t−364),20.63,15.98,-0.47,201452
+Normal,Ridge,14.2,11.0,-3.14,201452
+Normal,XGBoost,13.59,10.53,-2.92,201452
+Normal,GRU,12.82,9.93,0.04,201452
+Normal,GRU final,12.43,9.63,-0.04,201452
+Normal,Ensamble GRU+XGBoost,12.12,9.39,-0.76,201452
+Peak (> P90),Mismo día de la semana más reciente,23.02,12.64,-8.99,28074
+Peak (> P90),Mismo día del año pasado (t−364),34.05,18.7,-15.79,28074
+Peak (> P90),Ridge,25.47,13.99,-13.39,28074
+Peak (> P90),XGBoost,24.06,13.22,-12.3,28074
+Peak (> P90),GRU,19.01,10.44,-8.52,28074
+Peak (> P90),GRU final,18.29,10.05,-8.19,28074
+Peak (> P90),Ensamble GRU+XGBoost,19.16,10.53,-9.22,28074
+Valle (< P10),Mismo día de la semana más reciente,23.23,29.49,23.0,32463
+Valle (< P10),Mismo día del año pasado (t−364),25.75,32.69,27.91,32463
+Valle (< P10),Ridge,19.69,24.99,22.55,32463
+Valle (< P10),XGBoost,17.88,22.7,20.32,32463
+Valle (< P10),GRU,19.53,24.79,23.07,32463
+Valle (< P10),GRU final,18.11,22.99,21.17,32463
+Valle (< P10),Ensamble GRU+XGBoost,17.83,22.63,20.96,32463
