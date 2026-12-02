@@ -1,0 +1,7 @@
+configuracion,WAPE_%,WAPE_peaks_%,params
+GRU base (0.8.4),11.068,10.567,"{""capas"": 1, ""decodificador"": ""denso"", ""dropout"": 0.1, ""emb"": 0, ""insumos"": [], ""lote"": 512, ""lr"": 0.001, ""oculto"": 64, ""perdida"": ""L1"", ""ventana"": 56, ""weight_decay"": 0.0}"
++ embedding del establecimiento,11.231,10.353,"{""capas"": 1, ""decodificador"": ""denso"", ""dropout"": 0.1, ""emb"": 8, ""insumos"": [], ""lote"": 512, ""lr"": 0.001, ""oculto"": 64, ""perdida"": ""L1"", ""ventana"": 56, ""weight_decay"": 0.0}"
++ bandas de edad,11.124,10.772,"{""capas"": 1, ""decodificador"": ""denso"", ""dropout"": 0.1, ""emb"": 0, ""insumos"": [""bandas""], ""lote"": 512, ""lr"": 0.001, ""oculto"": 64, ""perdida"": ""L1"", ""ventana"": 56, ""weight_decay"": 0.0}"
++ respiratorio diario,11.143,10.678,"{""capas"": 1, ""decodificador"": ""denso"", ""dropout"": 0.1, ""emb"": 0, ""insumos"": [""resp_diario""], ""lote"": 512, ""lr"": 0.001, ""oculto"": 64, ""perdida"": ""L1"", ""ventana"": 56, ""weight_decay"": 0.0}"
++ piezas de Prophet,11.259,10.518,"{""capas"": 1, ""decodificador"": ""denso"", ""dropout"": 0.1, ""emb"": 0, ""insumos"": [""prophet""], ""lote"": 512, ""lr"": 0.001, ""oculto"": 64, ""perdida"": ""L1"", ""ventana"": 56, ""weight_decay"": 0.0}"
++ calendario escolar,11.152,10.775,"{""capas"": 1, ""decodificador"": ""denso"", ""dropout"": 0.1, ""emb"": 0, ""insumos"": [""escolar""], ""lote"": 512, ""lr"": 0.001, ""oculto"": 64, ""perdida"": ""L1"", ""ventana"": 56, ""weight_decay"": 0.0}"

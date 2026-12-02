@@ -1,0 +1,17 @@
+{
+  "params": {
+    "capas": 2,
+    "decodificador": "gru",
+    "dropout": 0.057958136577433914,
+    "emb": 8,
+    "insumos": [],
+    "lote": 512,
+    "lr": 0.0004216265113381501,
+    "oculto": 128,
+    "perdida": "Huber",
+    "ventana": 112,
+    "weight_decay": 1.611654890021176e-05
+  },
+  "WAPE_bloques_1_6": 10.868,
+  "ensayos": 28
+}
