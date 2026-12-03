@@ -1,0 +1,10 @@
+evento,inicio,fin,esperado,primera_alerta,dias_respecto_inicio,detecto,dentro_de_validacion
+Pandemia: caída,2020-03-16,2020-04-30,bajo,2020-03-19,3.0,True,False
+Ómicron: alza,2022-01-01,2022-02-28,sobre,2022-01-30,29.0,True,False
+Señal respiratoria 0–4 (nombre por definir) 2020,2020-03-12,2020-03-16,sobre,,,False,False
+Señal respiratoria 0–4 (nombre por definir) 2021,2021-03-20,2021-11-07,sobre,,,False,False
+Señal respiratoria 0–4 (nombre por definir) 2022,2022-03-15,2022-05-16,sobre,,,False,False
+Señal respiratoria 0–4 (nombre por definir) 2023,2023-03-11,2023-05-20,sobre,,,False,False
+Señal respiratoria 0–4 (nombre por definir) 2024,2024-03-12,2024-08-20,sobre,,,False,False
+Señal respiratoria 0–4 (nombre por definir) 2025,2025-03-12,2025-06-10,sobre,,,False,True
+Señal respiratoria 0–4 (nombre por definir) 2026,2026-03-11,2026-06-16,sobre,,,False,True

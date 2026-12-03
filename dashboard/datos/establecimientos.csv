@@ -1,0 +1,27 @@
+IdEstablecimiento,nombre,tipo,comuna,lat,lon,servicio_salud,hospital_id,hospital_referencia,distancia_km
+18-814,SAPU Leonera,SAPU,Chiguayante,-36.954675,-73.012869,SS Concepción,18-100,Hospital Clínico Regional Dr. Guillermo Grant Benavente (Concepción),14.579
+18-912,SAR Chiguayante,SAR,Chiguayante,-36.92623,-73.029039,SS Concepción,18-100,Hospital Clínico Regional Dr. Guillermo Grant Benavente (Concepción),11.272
+18-100,Hospital Clínico Regional Dr. Guillermo Grant Benavente (Concepción),Hospital,Concepción,-36.82511,-73.037951,SS Concepción,18-100,Hospital Clínico Regional Dr. Guillermo Grant Benavente (Concepción),0.0
+18-810,SAPU Juan Soto Fernández,SAPU,Concepción,-36.828418,-73.066865,SS Concepción,18-100,Hospital Clínico Regional Dr. Guillermo Grant Benavente (Concepción),2.6
+18-809,SAPU Lorenzo Arenas,SAPU,Concepción,-36.809987,-73.073504,SS Concepción,18-100,Hospital Clínico Regional Dr. Guillermo Grant Benavente (Concepción),3.584
+201078,SAPU O'HIGGINS,SAPU,Concepción,-36.828554,-73.056186,SS Concepción,18-100,Hospital Clínico Regional Dr. Guillermo Grant Benavente (Concepción),1.668
+18-817,SAPU Santa Sabina,SAPU,Concepción,-36.792366,-73.044103,SS Concepción,18-100,Hospital Clínico Regional Dr. Guillermo Grant Benavente (Concepción),3.682
+18-806,SAR Tucapel,SAR,Concepción,-36.810113,-73.054296,SS Concepción,18-100,Hospital Clínico Regional Dr. Guillermo Grant Benavente (Concepción),2.213
+18-902,SAR Víctor Manuel Fernández,SAR,Concepción,-36.816576,-73.032147,SS Concepción,18-100,Hospital Clínico Regional Dr. Guillermo Grant Benavente (Concepción),1.08
+18-105,Hospital San José de Coronel,Hospital,Coronel,-37.028242,-73.135861,SS Concepción,18-100,Hospital Clínico Regional Dr. Guillermo Grant Benavente (Concepción),24.206
+18-812,SAPU Lagunillas,SAPU,Coronel,-36.989899,-73.16022,SS Concepción,18-105,Hospital San José de Coronel,4.781
+18-813,SAPU Yobilo,SAPU,Coronel,-37.01224,-73.15018,SS Concepción,18-105,Hospital San José de Coronel,2.187
+201140,SAR Carlos Pinto Fierro,SAR,Coronel,-37.004212,-73.159961,SS Concepción,18-105,Hospital San José de Coronel,3.423
+19-986,SAPU La Floresta,SAPU,Hualpén,-36.791847,-73.114063,SS Talcahuano,19-100,Hospital Las Higueras (Talcahuano),5.774
+19-809,SAPU Talcahuano Sur,SAPU,Hualpén,-36.798678,-73.096805,SS Talcahuano,19-100,Hospital Las Higueras (Talcahuano),6.599
+19-801,SAR Hualpencillo,SAR,Hualpén,-36.782799,-73.103731,SS Talcahuano,19-100,Hospital Las Higueras (Talcahuano),4.768
+19-102,Hospital Penco Lirquén,Hospital,Penco,-36.719574,-72.975452,SS Talcahuano,19-100,Hospital Las Higueras (Talcahuano),12.092
+19-804,SAR Penco,SAR,Penco,-36.742785,-72.990349,SS Talcahuano,19-102,Hospital Penco Lirquén,2.902
+18-818,SAPU Loma Colorada,SAPU,San Pedro de la Paz,-36.887028,-73.134237,SS Concepción,18-100,Hospital Clínico Regional Dr. Guillermo Grant Benavente (Concepción),10.991
+18-924,SAR Boca Sur,SAR,San Pedro de la Paz,-36.839997,-73.140134,SS Concepción,18-100,Hospital Clínico Regional Dr. Guillermo Grant Benavente (Concepción),9.244
+18-913,SAR San Pedro,SAR,San Pedro de la Paz,-36.835298,-73.120431,SS Concepción,18-100,Hospital Clínico Regional Dr. Guillermo Grant Benavente (Concepción),7.428
+19-100,Hospital Las Higueras (Talcahuano),Hospital,Talcahuano,-36.740101,-73.108694,SS Talcahuano,19-100,Hospital Las Higueras (Talcahuano),0.0
+19-807,SAPU Alcalde Leocán Portus,SAPU,Talcahuano,-36.743908,-73.088275,SS Talcahuano,19-100,Hospital Las Higueras (Talcahuano),1.868
+19-803,SAPU Paulina Avendaño Pereda,SAPU,Talcahuano,-36.75066,-73.101695,SS Talcahuano,19-100,Hospital Las Higueras (Talcahuano),1.329
+201018,SAR Los Cerros,SAR,Talcahuano,-36.714481,-73.13515,SS Talcahuano,19-100,Hospital Las Higueras (Talcahuano),3.698
+19-802,SAR San Vicente,SAR,Talcahuano,-36.723746,-73.122883,SS Talcahuano,19-100,Hospital Las Higueras (Talcahuano),2.215

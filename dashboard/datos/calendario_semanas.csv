@@ -1,0 +1,261 @@
+grupo,semana_iso,indice_mediano,indice_min,indice_max,anios_bajo,anios_alto,marca,lunes_ref
+Gran Concepción (total),1,0.909,0.877,0.934,4,0,tranquila,04-01
+Gran Concepción (total),2,0.846,0.829,0.869,4,0,tranquila,11-01
+Gran Concepción (total),3,0.836,0.784,0.869,4,0,tranquila,18-01
+Gran Concepción (total),4,0.822,0.814,0.846,4,0,tranquila,25-01
+Gran Concepción (total),5,0.813,0.8,0.829,4,0,tranquila,01-02
+Gran Concepción (total),6,0.822,0.815,0.833,4,0,tranquila,08-02
+Gran Concepción (total),7,0.835,0.797,0.861,4,0,tranquila,15-02
+Gran Concepción (total),8,0.84,0.814,0.855,4,0,tranquila,22-02
+Gran Concepción (total),9,0.847,0.802,0.878,4,0,tranquila,01-03
+Gran Concepción (total),10,0.909,0.875,0.949,4,0,tranquila,08-03
+Gran Concepción (total),11,1.121,1.061,1.163,0,4,de riesgo,15-03
+Gran Concepción (total),12,1.148,1.064,1.168,0,4,de riesgo,22-03
+Gran Concepción (total),13,1.071,0.983,1.108,0,3,de riesgo,29-03
+Gran Concepción (total),14,1.019,0.951,1.084,0,1,normal,05-04
+Gran Concepción (total),15,1.035,0.972,1.089,0,2,normal,12-04
+Gran Concepción (total),16,1.053,0.988,1.142,0,2,normal,19-04
+Gran Concepción (total),17,1.058,0.992,1.142,0,2,normal,26-04
+Gran Concepción (total),18,1.059,1.029,1.265,0,2,normal,03-05
+Gran Concepción (total),19,1.05,1.013,1.224,0,2,normal,10-05
+Gran Concepción (total),20,1.11,1.098,1.218,0,4,de riesgo,17-05
+Gran Concepción (total),21,1.176,1.09,1.194,0,4,de riesgo,24-05
+Gran Concepción (total),22,1.077,0.992,1.194,0,3,de riesgo,31-05
+Gran Concepción (total),23,1.109,0.901,1.249,1,3,de riesgo,07-06
+Gran Concepción (total),24,1.082,0.891,1.166,1,3,de riesgo,14-06
+Gran Concepción (total),25,1.079,0.832,1.196,1,2,normal,21-06
+Gran Concepción (total),26,1.048,0.828,1.098,1,2,normal,28-06
+Gran Concepción (total),27,1.003,0.757,1.094,1,1,normal,05-07
+Gran Concepción (total),28,0.921,0.758,1.035,2,0,normal,12-07
+Gran Concepción (total),29,0.904,0.824,0.999,3,0,tranquila,19-07
+Gran Concepción (total),30,0.9,0.88,0.907,4,0,tranquila,26-07
+Gran Concepción (total),31,0.924,0.872,0.973,3,0,tranquila,02-08
+Gran Concepción (total),32,0.998,0.927,1.074,1,1,normal,09-08
+Gran Concepción (total),33,1.148,1.079,1.205,0,4,de riesgo,16-08
+Gran Concepción (total),34,1.081,1.037,1.236,0,2,normal,23-08
+Gran Concepción (total),35,1.088,1.041,1.18,0,3,de riesgo,30-08
+Gran Concepción (total),36,1.12,1.078,1.177,0,4,de riesgo,06-09
+Gran Concepción (total),37,1.085,1.016,1.157,0,3,de riesgo,13-09
+Gran Concepción (total),38,1.193,1.126,1.281,0,4,de riesgo,20-09
+Gran Concepción (total),39,1.137,1.033,1.161,0,3,de riesgo,27-09
+Gran Concepción (total),40,1.055,0.977,1.144,0,3,de riesgo,04-10
+Gran Concepción (total),41,1.104,0.986,1.23,0,3,de riesgo,11-10
+Gran Concepción (total),42,1.065,1.055,1.217,0,4,de riesgo,18-10
+Gran Concepción (total),43,1.057,0.847,1.126,1,2,normal,25-10
+Gran Concepción (total),44,1.008,0.872,1.104,1,1,normal,01-11
+Gran Concepción (total),45,1.009,0.848,1.049,1,0,normal,08-11
+Gran Concepción (total),46,0.999,0.834,1.038,1,0,normal,15-11
+Gran Concepción (total),47,1.006,0.887,1.035,1,0,normal,22-11
+Gran Concepción (total),48,0.979,0.839,1.022,1,0,normal,29-11
+Gran Concepción (total),49,0.967,0.867,0.991,1,0,normal,06-12
+Gran Concepción (total),50,0.926,0.884,0.966,3,0,tranquila,13-12
+Gran Concepción (total),51,0.856,0.828,0.88,4,0,tranquila,20-12
+Gran Concepción (total),52,0.905,0.89,0.942,4,0,tranquila,27-12
+Respiratorio 0–4 años (Gran Concepción),1,0.6,0.518,0.666,4,0,tranquila,04-01
+Respiratorio 0–4 años (Gran Concepción),2,0.472,0.43,0.519,4,0,tranquila,11-01
+Respiratorio 0–4 años (Gran Concepción),3,0.429,0.389,0.451,4,0,tranquila,18-01
+Respiratorio 0–4 años (Gran Concepción),4,0.408,0.369,0.435,4,0,tranquila,25-01
+Respiratorio 0–4 años (Gran Concepción),5,0.367,0.347,0.399,4,0,tranquila,01-02
+Respiratorio 0–4 años (Gran Concepción),6,0.377,0.353,0.414,4,0,tranquila,08-02
+Respiratorio 0–4 años (Gran Concepción),7,0.378,0.328,0.4,4,0,tranquila,15-02
+Respiratorio 0–4 años (Gran Concepción),8,0.356,0.305,0.414,4,0,tranquila,22-02
+Respiratorio 0–4 años (Gran Concepción),9,0.384,0.354,0.435,4,0,tranquila,01-03
+Respiratorio 0–4 años (Gran Concepción),10,0.641,0.563,0.75,4,0,tranquila,08-03
+Respiratorio 0–4 años (Gran Concepción),11,1.318,1.251,1.496,0,4,de riesgo,15-03
+Respiratorio 0–4 años (Gran Concepción),12,1.307,1.157,1.396,0,4,de riesgo,22-03
+Respiratorio 0–4 años (Gran Concepción),13,1.11,1.022,1.2,0,2,normal,29-03
+Respiratorio 0–4 años (Gran Concepción),14,1.023,0.931,1.204,1,2,normal,05-04
+Respiratorio 0–4 años (Gran Concepción),15,1.069,0.969,1.255,0,3,de riesgo,12-04
+Respiratorio 0–4 años (Gran Concepción),16,1.151,1.006,1.513,0,3,de riesgo,19-04
+Respiratorio 0–4 años (Gran Concepción),17,1.242,1.046,1.626,0,3,de riesgo,26-04
+Respiratorio 0–4 años (Gran Concepción),18,1.212,1.094,2.013,0,4,de riesgo,03-05
+Respiratorio 0–4 años (Gran Concepción),19,1.229,1.108,2.035,0,4,de riesgo,10-05
+Respiratorio 0–4 años (Gran Concepción),20,1.517,1.496,2.288,0,4,de riesgo,17-05
+Respiratorio 0–4 años (Gran Concepción),21,1.694,1.533,1.896,0,4,de riesgo,24-05
+Respiratorio 0–4 años (Gran Concepción),22,1.44,1.142,1.536,0,4,de riesgo,31-05
+Respiratorio 0–4 años (Gran Concepción),23,1.389,1.071,1.577,0,4,de riesgo,07-06
+Respiratorio 0–4 años (Gran Concepción),24,1.301,0.971,1.67,0,3,de riesgo,14-06
+Respiratorio 0–4 años (Gran Concepción),25,1.328,0.67,1.681,1,3,de riesgo,21-06
+Respiratorio 0–4 años (Gran Concepción),26,1.344,0.674,1.675,1,3,de riesgo,28-06
+Respiratorio 0–4 años (Gran Concepción),27,1.315,0.615,1.497,1,3,de riesgo,05-07
+Respiratorio 0–4 años (Gran Concepción),28,1.201,0.501,1.528,1,3,de riesgo,12-07
+Respiratorio 0–4 años (Gran Concepción),29,1.041,0.501,1.517,2,2,normal,19-07
+Respiratorio 0–4 años (Gran Concepción),30,0.83,0.692,0.989,3,0,tranquila,26-07
+Respiratorio 0–4 años (Gran Concepción),31,0.822,0.591,0.949,4,0,tranquila,02-08
+Respiratorio 0–4 años (Gran Concepción),32,1.097,0.82,1.117,1,3,de riesgo,09-08
+Respiratorio 0–4 años (Gran Concepción),33,1.4,1.133,1.664,0,4,de riesgo,16-08
+Respiratorio 0–4 años (Gran Concepción),34,1.148,1.052,1.546,0,4,de riesgo,23-08
+Respiratorio 0–4 años (Gran Concepción),35,1.194,1.08,1.383,0,4,de riesgo,30-08
+Respiratorio 0–4 años (Gran Concepción),36,1.284,1.086,1.383,0,4,de riesgo,06-09
+Respiratorio 0–4 años (Gran Concepción),37,1.23,1.067,1.333,0,4,de riesgo,13-09
+Respiratorio 0–4 años (Gran Concepción),38,1.314,1.291,1.489,0,4,de riesgo,20-09
+Respiratorio 0–4 años (Gran Concepción),39,1.032,0.899,1.15,1,2,normal,27-09
+Respiratorio 0–4 años (Gran Concepción),40,1.006,0.926,1.184,1,1,normal,04-10
+Respiratorio 0–4 años (Gran Concepción),41,1.192,1.097,1.309,0,4,de riesgo,11-10
+Respiratorio 0–4 años (Gran Concepción),42,1.171,1.079,1.253,0,4,de riesgo,18-10
+Respiratorio 0–4 años (Gran Concepción),43,1.083,0.965,1.096,0,3,de riesgo,25-10
+Respiratorio 0–4 años (Gran Concepción),44,0.961,0.685,1.109,2,1,normal,01-11
+Respiratorio 0–4 años (Gran Concepción),45,0.926,0.549,0.937,4,0,tranquila,08-11
+Respiratorio 0–4 años (Gran Concepción),46,0.947,0.52,1.022,2,0,normal,15-11
+Respiratorio 0–4 años (Gran Concepción),47,0.981,0.615,1.006,1,0,normal,22-11
+Respiratorio 0–4 años (Gran Concepción),48,0.926,0.668,0.947,4,0,tranquila,29-11
+Respiratorio 0–4 años (Gran Concepción),49,0.849,0.677,0.902,4,0,tranquila,06-12
+Respiratorio 0–4 años (Gran Concepción),50,0.818,0.723,0.822,4,0,tranquila,13-12
+Respiratorio 0–4 años (Gran Concepción),51,0.658,0.606,0.766,4,0,tranquila,20-12
+Respiratorio 0–4 años (Gran Concepción),52,0.656,0.586,0.701,4,0,tranquila,27-12
+Hospital (total),1,0.937,0.897,0.97,2,0,normal,04-01
+Hospital (total),2,0.911,0.884,0.985,3,0,tranquila,11-01
+Hospital (total),3,0.919,0.856,0.988,3,0,tranquila,18-01
+Hospital (total),4,0.891,0.865,0.97,3,0,tranquila,25-01
+Hospital (total),5,0.899,0.879,0.96,3,0,tranquila,01-02
+Hospital (total),6,0.905,0.874,0.959,3,0,tranquila,08-02
+Hospital (total),7,0.911,0.88,0.965,3,0,tranquila,15-02
+Hospital (total),8,0.927,0.899,0.977,3,0,tranquila,22-02
+Hospital (total),9,0.937,0.853,0.957,3,0,tranquila,01-03
+Hospital (total),10,0.964,0.924,0.997,2,0,normal,08-03
+Hospital (total),11,1.09,1.064,1.147,0,4,de riesgo,15-03
+Hospital (total),12,1.097,1.08,1.146,0,4,de riesgo,22-03
+Hospital (total),13,1.068,1.01,1.111,0,2,normal,29-03
+Hospital (total),14,1.04,0.995,1.138,0,2,normal,05-04
+Hospital (total),15,1.074,1.019,1.143,0,2,normal,12-04
+Hospital (total),16,1.072,1.0,1.164,0,3,de riesgo,19-04
+Hospital (total),17,1.087,1.036,1.154,0,3,de riesgo,26-04
+Hospital (total),18,1.059,1.017,1.127,0,2,normal,03-05
+Hospital (total),19,1.085,1.042,1.169,0,3,de riesgo,10-05
+Hospital (total),20,1.121,1.09,1.164,0,4,de riesgo,17-05
+Hospital (total),21,1.088,1.03,1.149,0,3,de riesgo,24-05
+Hospital (total),22,1.101,0.969,1.143,0,3,de riesgo,31-05
+Hospital (total),23,1.092,0.92,1.17,1,3,de riesgo,07-06
+Hospital (total),24,1.069,0.898,1.165,1,3,de riesgo,14-06
+Hospital (total),25,1.041,0.834,1.179,1,2,normal,21-06
+Hospital (total),26,1.007,0.812,1.133,1,1,normal,28-06
+Hospital (total),27,1.004,0.786,1.057,1,1,normal,05-07
+Hospital (total),28,0.946,0.809,1.035,2,0,normal,12-07
+Hospital (total),29,0.886,0.866,0.941,4,0,tranquila,19-07
+Hospital (total),30,0.922,0.894,0.93,4,0,tranquila,26-07
+Hospital (total),31,0.944,0.942,0.956,3,0,tranquila,02-08
+Hospital (total),32,1.014,0.978,1.06,0,1,normal,09-08
+Hospital (total),33,1.043,0.971,1.092,0,2,normal,16-08
+Hospital (total),34,1.039,0.99,1.168,0,2,normal,23-08
+Hospital (total),35,1.051,0.978,1.126,0,2,normal,30-08
+Hospital (total),36,1.067,1.035,1.13,0,2,normal,06-09
+Hospital (total),37,1.022,1.002,1.089,0,1,normal,13-09
+Hospital (total),38,0.972,0.93,1.071,2,1,normal,20-09
+Hospital (total),39,1.114,1.087,1.135,0,4,de riesgo,27-09
+Hospital (total),40,1.049,0.913,1.128,1,2,normal,04-10
+Hospital (total),41,1.043,0.959,1.125,0,2,normal,11-10
+Hospital (total),42,1.046,0.936,1.158,1,2,normal,18-10
+Hospital (total),43,1.002,0.869,1.066,1,1,normal,25-10
+Hospital (total),44,0.923,0.816,1.01,2,0,normal,01-11
+Hospital (total),45,0.99,0.914,1.083,2,1,normal,08-11
+Hospital (total),46,0.97,0.879,1.074,1,1,normal,15-11
+Hospital (total),47,0.999,0.951,1.065,0,1,normal,22-11
+Hospital (total),48,0.989,0.875,1.032,1,0,normal,29-11
+Hospital (total),49,0.922,0.879,0.993,2,0,normal,06-12
+Hospital (total),50,0.936,0.88,1.004,3,0,tranquila,13-12
+Hospital (total),51,0.876,0.781,0.916,4,0,tranquila,20-12
+Hospital (total),52,0.891,0.843,0.927,4,0,tranquila,27-12
+SAR (total),1,0.929,0.862,0.992,3,0,tranquila,04-01
+SAR (total),2,0.855,0.757,0.862,4,0,tranquila,11-01
+SAR (total),3,0.804,0.791,0.845,4,0,tranquila,18-01
+SAR (total),4,0.817,0.778,0.836,4,0,tranquila,25-01
+SAR (total),5,0.79,0.749,0.83,4,0,tranquila,01-02
+SAR (total),6,0.822,0.76,0.837,4,0,tranquila,08-02
+SAR (total),7,0.822,0.793,0.843,4,0,tranquila,15-02
+SAR (total),8,0.838,0.787,0.848,4,0,tranquila,22-02
+SAR (total),9,0.85,0.785,0.883,4,0,tranquila,01-03
+SAR (total),10,0.913,0.821,0.954,3,0,tranquila,08-03
+SAR (total),11,1.117,1.033,1.184,0,3,de riesgo,15-03
+SAR (total),12,1.152,1.027,1.182,0,3,de riesgo,22-03
+SAR (total),13,1.086,0.944,1.1,1,3,de riesgo,29-03
+SAR (total),14,1.023,0.898,1.044,1,0,normal,05-04
+SAR (total),15,1.02,0.948,1.078,1,1,normal,12-04
+SAR (total),16,1.031,0.993,1.123,0,2,normal,19-04
+SAR (total),17,1.023,0.971,1.122,0,2,normal,26-04
+SAR (total),18,1.068,1.043,1.296,0,2,normal,03-05
+SAR (total),19,1.015,0.985,1.224,0,1,normal,10-05
+SAR (total),20,1.082,1.056,1.231,0,4,de riesgo,17-05
+SAR (total),21,1.186,1.111,1.207,0,4,de riesgo,24-05
+SAR (total),22,1.061,1.025,1.185,0,2,normal,31-05
+SAR (total),23,1.09,0.898,1.26,1,3,de riesgo,07-06
+SAR (total),24,1.056,0.899,1.121,1,2,normal,14-06
+SAR (total),25,1.069,0.838,1.153,1,2,normal,21-06
+SAR (total),26,1.028,0.849,1.111,1,2,normal,28-06
+SAR (total),27,1.023,0.79,1.062,1,2,normal,05-07
+SAR (total),28,0.908,0.774,1.01,3,0,tranquila,12-07
+SAR (total),29,0.934,0.834,1.023,2,0,normal,19-07
+SAR (total),30,0.911,0.887,0.919,4,0,tranquila,26-07
+SAR (total),31,0.92,0.846,0.992,3,0,tranquila,02-08
+SAR (total),32,0.99,0.873,1.066,1,1,normal,09-08
+SAR (total),33,1.215,1.122,1.24,0,4,de riesgo,16-08
+SAR (total),34,1.076,1.056,1.204,0,4,de riesgo,23-08
+SAR (total),35,1.099,1.026,1.165,0,3,de riesgo,30-08
+SAR (total),36,1.126,1.064,1.14,0,4,de riesgo,06-09
+SAR (total),37,1.111,0.989,1.122,0,3,de riesgo,13-09
+SAR (total),38,1.282,1.245,1.409,0,4,de riesgo,20-09
+SAR (total),39,1.12,0.973,1.14,0,3,de riesgo,27-09
+SAR (total),40,1.053,1.019,1.1,0,2,normal,04-10
+SAR (total),41,1.129,0.994,1.187,0,3,de riesgo,11-10
+SAR (total),42,1.088,1.031,1.165,0,3,de riesgo,18-10
+SAR (total),43,1.062,0.821,1.134,1,2,normal,25-10
+SAR (total),44,1.069,0.94,1.094,1,3,de riesgo,01-11
+SAR (total),45,0.995,0.84,1.018,1,0,normal,08-11
+SAR (total),46,0.979,0.849,1.021,1,0,normal,15-11
+SAR (total),47,1.002,0.883,1.023,1,0,normal,22-11
+SAR (total),48,0.963,0.875,1.032,1,0,normal,29-11
+SAR (total),49,1.004,0.923,1.042,1,0,normal,06-12
+SAR (total),50,0.923,0.87,0.979,3,0,tranquila,13-12
+SAR (total),51,0.896,0.838,0.932,4,0,tranquila,20-12
+SAR (total),52,0.941,0.905,1.026,2,0,normal,27-12
+SAPU (total),1,0.857,0.8,0.874,4,0,tranquila,04-01
+SAPU (total),2,0.788,0.744,0.803,4,0,tranquila,11-01
+SAPU (total),3,0.76,0.704,0.816,4,0,tranquila,18-01
+SAPU (total),4,0.76,0.746,0.775,4,0,tranquila,25-01
+SAPU (total),5,0.738,0.725,0.766,4,0,tranquila,01-02
+SAPU (total),6,0.743,0.722,0.764,4,0,tranquila,08-02
+SAPU (total),7,0.749,0.714,0.814,4,0,tranquila,15-02
+SAPU (total),8,0.753,0.695,0.785,4,0,tranquila,22-02
+SAPU (total),9,0.758,0.724,0.8,4,0,tranquila,01-03
+SAPU (total),10,0.874,0.819,0.9,4,0,tranquila,08-03
+SAPU (total),11,1.127,1.091,1.211,0,4,de riesgo,15-03
+SAPU (total),12,1.171,1.09,1.225,0,4,de riesgo,22-03
+SAPU (total),13,1.057,0.995,1.115,0,2,normal,29-03
+SAPU (total),14,0.991,0.959,1.084,0,1,normal,05-04
+SAPU (total),15,1.021,0.934,1.057,1,1,normal,12-04
+SAPU (total),16,1.059,0.966,1.147,0,2,normal,19-04
+SAPU (total),17,1.078,0.945,1.157,1,2,normal,26-04
+SAPU (total),18,1.059,1.002,1.343,0,3,de riesgo,03-05
+SAPU (total),19,1.057,1.011,1.271,0,2,normal,10-05
+SAPU (total),20,1.16,1.075,1.267,0,4,de riesgo,17-05
+SAPU (total),21,1.243,1.116,1.26,0,4,de riesgo,24-05
+SAPU (total),22,1.072,0.97,1.268,0,3,de riesgo,31-05
+SAPU (total),23,1.149,0.889,1.332,1,3,de riesgo,07-06
+SAPU (total),24,1.127,0.875,1.223,1,3,de riesgo,14-06
+SAPU (total),25,1.129,0.822,1.267,1,2,normal,21-06
+SAPU (total),26,1.076,0.813,1.132,1,2,normal,28-06
+SAPU (total),27,0.977,0.69,1.169,2,1,normal,05-07
+SAPU (total),28,0.908,0.695,1.065,2,1,normal,12-07
+SAPU (total),29,0.891,0.77,1.029,2,0,normal,19-07
+SAPU (total),30,0.86,0.849,0.881,4,0,tranquila,26-07
+SAPU (total),31,0.901,0.827,0.976,3,0,tranquila,02-08
+SAPU (total),32,1.006,0.907,1.096,1,2,normal,09-08
+SAPU (total),33,1.206,1.091,1.277,0,4,de riesgo,16-08
+SAPU (total),34,1.132,1.062,1.342,0,4,de riesgo,23-08
+SAPU (total),35,1.137,1.09,1.254,0,4,de riesgo,30-08
+SAPU (total),36,1.177,1.131,1.269,0,4,de riesgo,06-09
+SAPU (total),37,1.128,1.063,1.266,0,4,de riesgo,13-09
+SAPU (total),38,1.3,1.174,1.384,0,4,de riesgo,20-09
+SAPU (total),39,1.174,1.024,1.253,0,3,de riesgo,27-09
+SAPU (total),40,1.064,0.998,1.214,0,2,normal,04-10
+SAPU (total),41,1.143,1.005,1.378,0,3,de riesgo,11-10
+SAPU (total),42,1.128,1.082,1.337,0,4,de riesgo,18-10
+SAPU (total),43,1.085,0.855,1.228,1,3,de riesgo,25-10
+SAPU (total),44,1.031,0.843,1.199,1,2,normal,01-11
+SAPU (total),45,1.028,0.793,1.094,1,1,normal,08-11
+SAPU (total),46,1.024,0.77,1.094,1,1,normal,15-11
+SAPU (total),47,0.999,0.828,1.063,2,2,normal,22-11
+SAPU (total),48,0.977,0.758,1.034,2,0,normal,29-11
+SAPU (total),49,0.952,0.787,0.978,1,0,normal,06-12
+SAPU (total),50,0.918,0.847,0.982,3,0,tranquila,13-12
+SAPU (total),51,0.821,0.737,0.864,4,0,tranquila,20-12
+SAPU (total),52,0.911,0.803,0.923,4,0,tranquila,27-12

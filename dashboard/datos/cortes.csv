@@ -1,0 +1,10 @@
+etiqueta,orden,fase,anio,entrena_hasta,primer_origen,ultimo_origen,epocas
+P2019,1,practica,2019,2018-12-31,2018-12-31,2019-12-30,parada temprana
+P2020,2,practica,2020,2019-12-31,2019-12-31,2020-12-30,parada temprana
+P2021,3,practica,2021,2020-12-31,2020-12-31,2021-12-30,parada temprana
+P2022,4,practica,2022,2021-12-31,2021-12-31,2022-12-30,parada temprana
+P2023,5,practica,2023,2022-12-31,2022-12-31,2023-12-30,parada temprana
+P2024,6,practica,2024,2023-12-31,2023-12-31,2024-12-30,parada temprana
+A,7,validacion,2025,2024-12-31,2024-12-31,2026-07-04,parada temprana
+B,8,final,2026,2026-07-05,2026-07-05,2026-07-05,fijas (mediana de A)
+V1,0,verificacion,2024,2024-07-07,2024-07-07,2024-10-05,parada temprana

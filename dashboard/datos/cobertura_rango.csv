@@ -1,0 +1,13 @@
+fase,dias,rango,n,cobertura_%
+practica,no normales,P80,18559,69.9
+practica,no normales,P90,18559,79.8
+practica,no normales,P95,18559,87.4
+practica,normales,P80,27176,86.7
+practica,normales,P90,27176,93.4
+practica,normales,P95,27176,96.5
+validacion,no normales,P80,624,87.7
+validacion,no normales,P90,624,92.8
+validacion,no normales,P95,624,94.7
+validacion,normales,P80,13689,87.9
+validacion,normales,P90,13689,94.6
+validacion,normales,P95,13689,97.6

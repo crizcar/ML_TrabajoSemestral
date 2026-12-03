@@ -1,0 +1,41 @@
+grupo,marca,semana_desde,semana_hasta,desde_aprox,semanas,indice_mediano_prom
+Gran Concepción (total),tranquila,1,10,04-01,10,0.848
+Gran Concepción (total),de riesgo,11,13,15-03,3,1.113
+Gran Concepción (total),de riesgo,20,24,17-05,5,1.111
+Gran Concepción (total),tranquila,29,31,19-07,3,0.909
+Gran Concepción (total),de riesgo,33,33,16-08,1,1.148
+Gran Concepción (total),de riesgo,35,42,30-08,8,1.106
+Gran Concepción (total),tranquila,50,52,13-12,3,0.896
+Respiratorio 0–4 años (Gran Concepción),tranquila,1,10,04-01,10,0.441
+Respiratorio 0–4 años (Gran Concepción),de riesgo,11,12,15-03,2,1.312
+Respiratorio 0–4 años (Gran Concepción),de riesgo,15,28,12-04,14,1.317
+Respiratorio 0–4 años (Gran Concepción),tranquila,30,31,26-07,2,0.826
+Respiratorio 0–4 años (Gran Concepción),de riesgo,32,38,09-08,7,1.238
+Respiratorio 0–4 años (Gran Concepción),de riesgo,41,43,11-10,3,1.149
+Respiratorio 0–4 años (Gran Concepción),tranquila,45,45,08-11,1,0.926
+Respiratorio 0–4 años (Gran Concepción),tranquila,48,52,29-11,5,0.781
+Hospital (total),tranquila,2,9,11-01,8,0.913
+Hospital (total),de riesgo,11,12,15-03,2,1.094
+Hospital (total),de riesgo,16,17,19-04,2,1.08
+Hospital (total),de riesgo,19,24,10-05,6,1.093
+Hospital (total),tranquila,29,31,19-07,3,0.917
+Hospital (total),de riesgo,39,39,27-09,1,1.114
+Hospital (total),tranquila,50,52,13-12,3,0.901
+SAR (total),tranquila,1,10,04-01,10,0.844
+SAR (total),de riesgo,11,13,15-03,3,1.118
+SAR (total),de riesgo,20,21,17-05,2,1.134
+SAR (total),de riesgo,23,23,07-06,1,1.09
+SAR (total),tranquila,28,28,12-07,1,0.908
+SAR (total),tranquila,30,31,26-07,2,0.916
+SAR (total),de riesgo,33,39,16-08,7,1.147
+SAR (total),de riesgo,41,42,11-10,2,1.108
+SAR (total),de riesgo,44,44,01-11,1,1.069
+SAR (total),tranquila,50,51,13-12,2,0.91
+SAPU (total),tranquila,1,10,04-01,10,0.778
+SAPU (total),de riesgo,11,12,15-03,2,1.149
+SAPU (total),de riesgo,18,18,03-05,1,1.059
+SAPU (total),de riesgo,20,24,17-05,5,1.15
+SAPU (total),tranquila,30,31,26-07,2,0.881
+SAPU (total),de riesgo,33,39,16-08,7,1.179
+SAPU (total),de riesgo,41,43,11-10,3,1.119
+SAPU (total),tranquila,50,52,13-12,3,0.883
