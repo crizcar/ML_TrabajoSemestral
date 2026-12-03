@@ -1,0 +1,4 @@
+tramo,parametros,dias,tasa_alerta_%,dias_sobre,sesgo_sobre_%,dias_bajo,sesgo_bajo_%,dias_sin,sesgo_sin_%,puntaje
+Calibración (práctica 2020–2024),"P95, N = 6, D = 2",1826,3.1,1,-19.83,55,75.09,1770,2.75,94.92
+"Calibración, solo días normales","P95, N = 6, D = 2",1065,0.7,1,-19.83,6,116.13,1058,-0.34,135.96
+"Confirmación (modelo A, 2025–jul 2026)","P95, N = 6, D = 2",551,0.0,0,,0,,551,1.67,0.0

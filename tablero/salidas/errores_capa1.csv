@@ -1,0 +1,116 @@
+tramo,grupo,metodo,n,WAPE_%,sesgo_%
+Práctica 2019–2024,Todos los centros,GRU final,749894,16.51,1.67
+Práctica 2019–2024,Todos los centros,XGBoost (anexo),749894,14.96,-3.48
+Práctica 2019–2024,Todos los centros,"Ensamble 0,75 GRU + 0,25 XGBoost (anexo)",749894,15.29,0.38
+Práctica 2019–2024,Todos los centros,Mismo día de la semana más reciente,749894,16.4,0.01
+Práctica 2019–2024,Todos los centros,Mismo día del año pasado (t−364),749894,32.25,1.11
+Práctica 2019–2024,Gran Concepción sumado,GRU final,30688,10.53,1.67
+Práctica 2019–2024,Gran Concepción sumado,XGBoost (anexo),30688,9.16,-3.48
+Práctica 2019–2024,Gran Concepción sumado,"Ensamble 0,75 GRU + 0,25 XGBoost (anexo)",30688,9.51,0.38
+Práctica 2019–2024,Gran Concepción sumado,Mismo día de la semana más reciente,30688,8.54,0.01
+Práctica 2019–2024,Gran Concepción sumado,Mismo día del año pasado (t−364),30688,23.47,1.11
+Práctica 2019–2024,Tipo: Hospital,GRU final,122696,14.06,2.11
+Práctica 2019–2024,Tipo: Hospital,XGBoost (anexo),122696,11.41,-1.85
+Práctica 2019–2024,Tipo: Hospital,"Ensamble 0,75 GRU + 0,25 XGBoost (anexo)",122696,12.68,1.12
+Práctica 2019–2024,Tipo: Hospital,Mismo día de la semana más reciente,122696,13.08,0.08
+Práctica 2019–2024,Tipo: Hospital,Mismo día del año pasado (t−364),122696,27.38,5.12
+Práctica 2019–2024,Tipo: SAPU,GRU final,346883,18.15,1.89
+Práctica 2019–2024,Tipo: SAPU,XGBoost (anexo),346883,17.7,-4.8
+Práctica 2019–2024,Tipo: SAPU,"Ensamble 0,75 GRU + 0,25 XGBoost (anexo)",346883,17.18,0.22
+Práctica 2019–2024,Tipo: SAPU,Mismo día de la semana más reciente,346883,19.05,-0.02
+Práctica 2019–2024,Tipo: SAPU,Mismo día del año pasado (t−364),346883,35.21,-0.7
+Práctica 2019–2024,Tipo: SAR,GRU final,280315,16.98,1.19
+Práctica 2019–2024,Tipo: SAR,XGBoost (anexo),280315,15.38,-3.6
+Práctica 2019–2024,Tipo: SAR,"Ensamble 0,75 GRU + 0,25 XGBoost (anexo)",280315,15.7,-0.01
+Práctica 2019–2024,Tipo: SAR,Mismo día de la semana más reciente,280315,16.71,-0.0
+Práctica 2019–2024,Tipo: SAR,Mismo día del año pasado (t−364),280315,33.42,-0.32
+Práctica 2019–2024,Días peak (> P90),GRU final,67081,16.21,-14.79
+Práctica 2019–2024,Días peak (> P90),XGBoost (anexo),67081,16.2,-14.24
+Práctica 2019–2024,Días peak (> P90),"Ensamble 0,75 GRU + 0,25 XGBoost (anexo)",67081,15.83,-14.65
+Práctica 2019–2024,Días peak (> P90),Mismo día de la semana más reciente,67081,15.1,-10.29
+Práctica 2019–2024,Días peak (> P90),Mismo día del año pasado (t−364),67081,26.09,-21.28
+Práctica 2019–2024,Horizonte +1 a +7,GRU final,374885,15.61,1.38
+Práctica 2019–2024,Horizonte +1 a +7,XGBoost (anexo),374885,14.38,-3.38
+Práctica 2019–2024,Horizonte +1 a +7,"Ensamble 0,75 GRU + 0,25 XGBoost (anexo)",374885,14.51,0.19
+Práctica 2019–2024,Horizonte +1 a +7,Mismo día de la semana más reciente,374885,15.57,0.01
+Práctica 2019–2024,Horizonte +1 a +7,Mismo día del año pasado (t−364),374885,32.25,1.11
+Práctica 2019–2024,Horizonte +8 a +14,GRU final,375009,17.41,1.96
+Práctica 2019–2024,Horizonte +8 a +14,XGBoost (anexo),375009,15.55,-3.57
+Práctica 2019–2024,Horizonte +8 a +14,"Ensamble 0,75 GRU + 0,25 XGBoost (anexo)",375009,16.08,0.58
+Práctica 2019–2024,Horizonte +8 a +14,Mismo día de la semana más reciente,375009,17.23,0.02
+Práctica 2019–2024,Horizonte +8 a +14,Mismo día del año pasado (t−364),375009,32.25,1.11
+Validación 2025–jul 2026 (modelo A),Todos los centros,GRU final,197771,10.84,1.99
+Validación 2025–jul 2026 (modelo A),Todos los centros,XGBoost (anexo),197771,11.74,-1.6
+Validación 2025–jul 2026 (modelo A),Todos los centros,"Ensamble 0,75 GRU + 0,25 XGBoost (anexo)",197771,10.57,1.1
+Validación 2025–jul 2026 (modelo A),Todos los centros,Mismo día de la semana más reciente,197771,14.92,-0.01
+Validación 2025–jul 2026 (modelo A),Todos los centros,Mismo día del año pasado (t−364),197771,16.75,0.86
+Validación 2025–jul 2026 (modelo A),Gran Concepción sumado,GRU final,7623,5.05,1.99
+Validación 2025–jul 2026 (modelo A),Gran Concepción sumado,XGBoost (anexo),7623,5.77,-1.6
+Validación 2025–jul 2026 (modelo A),Gran Concepción sumado,"Ensamble 0,75 GRU + 0,25 XGBoost (anexo)",7623,4.69,1.1
+Validación 2025–jul 2026 (modelo A),Gran Concepción sumado,Mismo día de la semana más reciente,7623,7.28,-0.01
+Validación 2025–jul 2026 (modelo A),Gran Concepción sumado,Mismo día del año pasado (t−364),7623,7.31,0.86
+Validación 2025–jul 2026 (modelo A),Tipo: Hospital,GRU final,30492,8.65,-0.16
+Validación 2025–jul 2026 (modelo A),Tipo: Hospital,XGBoost (anexo),30492,9.46,-1.02
+Validación 2025–jul 2026 (modelo A),Tipo: Hospital,"Ensamble 0,75 GRU + 0,25 XGBoost (anexo)",30492,8.53,-0.37
+Validación 2025–jul 2026 (modelo A),Tipo: Hospital,Mismo día de la semana más reciente,30492,12.32,0.06
+Validación 2025–jul 2026 (modelo A),Tipo: Hospital,Mismo día del año pasado (t−364),30492,14.02,-0.78
+Validación 2025–jul 2026 (modelo A),Tipo: SAPU,GRU final,91252,12.83,3.46
+Validación 2025–jul 2026 (modelo A),Tipo: SAPU,XGBoost (anexo),91252,13.89,-1.64
+Validación 2025–jul 2026 (modelo A),Tipo: SAPU,"Ensamble 0,75 GRU + 0,25 XGBoost (anexo)",91252,12.53,2.19
+Validación 2025–jul 2026 (modelo A),Tipo: SAPU,Mismo día de la semana más reciente,91252,17.6,-0.1
+Validación 2025–jul 2026 (modelo A),Tipo: SAPU,Mismo día del año pasado (t−364),91252,20.58,1.98
+Validación 2025–jul 2026 (modelo A),Tipo: SAR,GRU final,76027,10.75,2.28
+Validación 2025–jul 2026 (modelo A),Tipo: SAR,XGBoost (anexo),76027,11.61,-1.94
+Validación 2025–jul 2026 (modelo A),Tipo: SAR,"Ensamble 0,75 GRU + 0,25 XGBoost (anexo)",76027,10.42,1.22
+Validación 2025–jul 2026 (modelo A),Tipo: SAR,Mismo día de la semana más reciente,76027,14.6,0.02
+Validación 2025–jul 2026 (modelo A),Tipo: SAR,Mismo día del año pasado (t−364),76027,15.63,1.08
+Validación 2025–jul 2026 (modelo A),Días peak (> P90),GRU final,18657,8.91,-6.31
+Validación 2025–jul 2026 (modelo A),Días peak (> P90),XGBoost (anexo),18657,12.35,-11.23
+Validación 2025–jul 2026 (modelo A),Días peak (> P90),"Ensamble 0,75 GRU + 0,25 XGBoost (anexo)",18657,9.34,-7.54
+Validación 2025–jul 2026 (modelo A),Días peak (> P90),Mismo día de la semana más reciente,18657,12.43,-8.78
+Validación 2025–jul 2026 (modelo A),Días peak (> P90),Mismo día del año pasado (t−364),18657,15.12,-11.38
+Validación 2025–jul 2026 (modelo A),Horizonte +1 a +7,GRU final,99505,10.49,1.58
+Validación 2025–jul 2026 (modelo A),Horizonte +1 a +7,XGBoost (anexo),99505,11.65,-1.84
+Validación 2025–jul 2026 (modelo A),Horizonte +1 a +7,"Ensamble 0,75 GRU + 0,25 XGBoost (anexo)",99505,10.3,0.73
+Validación 2025–jul 2026 (modelo A),Horizonte +1 a +7,Mismo día de la semana más reciente,99505,14.38,0.03
+Validación 2025–jul 2026 (modelo A),Horizonte +1 a +7,Mismo día del año pasado (t−364),99505,16.73,0.85
+Validación 2025–jul 2026 (modelo A),Horizonte +8 a +14,GRU final,98266,11.19,2.41
+Validación 2025–jul 2026 (modelo A),Horizonte +8 a +14,XGBoost (anexo),98266,11.83,-1.35
+Validación 2025–jul 2026 (modelo A),Horizonte +8 a +14,"Ensamble 0,75 GRU + 0,25 XGBoost (anexo)",98266,10.84,1.47
+Validación 2025–jul 2026 (modelo A),Horizonte +8 a +14,Mismo día de la semana más reciente,98266,15.47,-0.05
+Validación 2025–jul 2026 (modelo A),Horizonte +8 a +14,Mismo día del año pasado (t−364),98266,16.76,0.87
+Corte A,Todos los centros,GRU final,197771,10.84,1.99
+Corte A,Todos los centros,XGBoost (anexo),197771,11.74,-1.6
+Corte A,Todos los centros,"Ensamble 0,75 GRU + 0,25 XGBoost (anexo)",197771,10.57,1.1
+Corte A,Todos los centros,Mismo día de la semana más reciente,197771,14.92,-0.01
+Corte A,Todos los centros,Mismo día del año pasado (t−364),197771,16.75,0.86
+Corte P2019,Todos los centros,GRU final,121038,16.44,0.64
+Corte P2019,Todos los centros,XGBoost (anexo),121038,12.9,-1.63
+Corte P2019,Todos los centros,"Ensamble 0,75 GRU + 0,25 XGBoost (anexo)",121038,14.57,0.08
+Corte P2019,Todos los centros,Mismo día de la semana más reciente,121038,15.77,-0.02
+Corte P2019,Todos los centros,Mismo día del año pasado (t−364),121038,18.34,0.99
+Corte P2020,Todos los centros,GRU final,121601,35.8,30.57
+Corte P2020,Todos los centros,XGBoost (anexo),121601,20.42,2.62
+Corte P2020,Todos los centros,"Ensamble 0,75 GRU + 0,25 XGBoost (anexo)",121601,29.44,23.58
+Corte P2020,Todos los centros,Mismo día de la semana más reciente,121601,18.86,1.11
+Corte P2020,Todos los centros,Mismo día del año pasado (t−364),121601,82.32,76.4
+Corte P2021,Todos los centros,GRU final,122045,14.24,-6.62
+Corte P2021,Todos los centros,XGBoost (anexo),122045,15.35,-5.17
+Corte P2021,Todos los centros,"Ensamble 0,75 GRU + 0,25 XGBoost (anexo)",122045,13.9,-6.26
+Corte P2021,Todos los centros,Mismo día de la semana más reciente,122045,15.24,-0.6
+Corte P2021,Todos los centros,Mismo día del año pasado (t−364),122045,36.64,-22.87
+Corte P2022,Todos los centros,GRU final,125181,15.42,-4.65
+Corte P2022,Todos los centros,XGBoost (anexo),125181,17.03,-7.38
+Corte P2022,Todos los centros,"Ensamble 0,75 GRU + 0,25 XGBoost (anexo)",125181,15.3,-5.34
+Corte P2022,Todos los centros,Mismo día de la semana más reciente,125181,17.64,-0.03
+Corte P2022,Todos los centros,Mismo día del año pasado (t−364),125181,33.99,-24.71
+Corte P2023,Todos los centros,GRU final,127277,12.54,1.76
+Corte P2023,Todos los centros,XGBoost (anexo),127277,13.59,-3.64
+Corte P2023,Todos los centros,"Ensamble 0,75 GRU + 0,25 XGBoost (anexo)",127277,12.23,0.41
+Corte P2023,Todos los centros,Mismo día de la semana más reciente,127277,16.24,0.02
+Corte P2023,Todos los centros,Mismo día del año pasado (t−364),127277,23.62,4.83
+Corte P2024,Todos los centros,GRU final,132752,12.09,-1.49
+Corte P2024,Todos los centros,XGBoost (anexo),132752,12.91,-3.54
+Corte P2024,Todos los centros,"Ensamble 0,75 GRU + 0,25 XGBoost (anexo)",132752,11.88,-2.0
+Corte P2024,Todos los centros,Mismo día de la semana más reciente,132752,15.41,-0.09
+Corte P2024,Todos los centros,Mismo día del año pasado (t−364),132752,20.87,-2.02

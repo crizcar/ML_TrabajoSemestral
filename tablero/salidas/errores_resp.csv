@@ -1,0 +1,73 @@
+serie,tramo,grupo,metodo,n,media_real_por_fila,WAPE_%,sesgo_%
+resp_0_4,Validación 2025–jul 2026 (modelo A),Todos los centros,GRU final,197771,4.93,40.45,-2.61
+resp_0_4,Validación 2025–jul 2026 (modelo A),Todos los centros,Mismo día de la semana más reciente,197771,4.93,54.39,-1.07
+resp_0_4,Validación 2025–jul 2026 (modelo A),Todos los centros,Mismo día del año pasado (t−364),197771,4.93,58.44,6.56
+resp_0_4,Validación 2025–jul 2026 (modelo A),Gran Concepción sumado,GRU final,7623,127.96,14.4,-2.61
+resp_0_4,Validación 2025–jul 2026 (modelo A),Gran Concepción sumado,Mismo día de la semana más reciente,7623,127.96,22.08,-1.07
+resp_0_4,Validación 2025–jul 2026 (modelo A),Gran Concepción sumado,Mismo día del año pasado (t−364),7623,127.96,25.95,6.56
+resp_0_4,Validación 2025–jul 2026 (modelo A),Tipo: Hospital,GRU final,30492,10.43,28.04,0.03
+resp_0_4,Validación 2025–jul 2026 (modelo A),Tipo: Hospital,Mismo día de la semana más reciente,30492,10.43,38.42,-1.39
+resp_0_4,Validación 2025–jul 2026 (modelo A),Tipo: Hospital,Mismo día del año pasado (t−364),30492,10.43,42.11,0.04
+resp_0_4,Validación 2025–jul 2026 (modelo A),Tipo: SAPU,GRU final,91252,3.44,48.73,-4.59
+resp_0_4,Validación 2025–jul 2026 (modelo A),Tipo: SAPU,Mismo día de la semana más reciente,91252,3.44,66.3,-0.93
+resp_0_4,Validación 2025–jul 2026 (modelo A),Tipo: SAPU,Mismo día del año pasado (t−364),91252,3.44,71.11,12.76
+resp_0_4,Validación 2025–jul 2026 (modelo A),Tipo: SAR,GRU final,76027,4.52,44.38,-3.25
+resp_0_4,Validación 2025–jul 2026 (modelo A),Tipo: SAR,Mismo día de la semana más reciente,76027,4.52,58.28,-0.89
+resp_0_4,Validación 2025–jul 2026 (modelo A),Tipo: SAR,Mismo día del año pasado (t−364),76027,4.52,61.97,6.92
+resp_0_4,Validación 2025–jul 2026 (modelo A),Días peak (> P90),GRU final,4631,14.28,47.87,-47.66
+resp_0_4,Validación 2025–jul 2026 (modelo A),Días peak (> P90),Mismo día de la semana más reciente,4631,14.28,47.87,-45.67
+resp_0_4,Validación 2025–jul 2026 (modelo A),Días peak (> P90),Mismo día del año pasado (t−364),4631,14.28,48.15,-45.78
+resp_0_4,Validación 2025–jul 2026 (modelo A),Horizonte +1 a +7,GRU final,99505,4.91,39.89,-3.5
+resp_0_4,Validación 2025–jul 2026 (modelo A),Horizonte +1 a +7,Mismo día de la semana más reciente,99505,4.91,52.66,-0.46
+resp_0_4,Validación 2025–jul 2026 (modelo A),Horizonte +1 a +7,Mismo día del año pasado (t−364),99505,4.91,58.5,6.63
+resp_0_4,Validación 2025–jul 2026 (modelo A),Horizonte +8 a +14,GRU final,98266,4.95,41.03,-1.72
+resp_0_4,Validación 2025–jul 2026 (modelo A),Horizonte +8 a +14,Mismo día de la semana más reciente,98266,4.95,56.12,-1.68
+resp_0_4,Validación 2025–jul 2026 (modelo A),Horizonte +8 a +14,Mismo día del año pasado (t−364),98266,4.95,58.37,6.48
+resp_65,Validación 2025–jul 2026 (modelo A),Todos los centros,GRU final,197771,4.11,44.37,-4.17
+resp_65,Validación 2025–jul 2026 (modelo A),Todos los centros,Mismo día de la semana más reciente,197771,4.11,57.63,-0.87
+resp_65,Validación 2025–jul 2026 (modelo A),Todos los centros,Mismo día del año pasado (t−364),197771,4.11,59.66,-5.25
+resp_65,Validación 2025–jul 2026 (modelo A),Gran Concepción sumado,GRU final,7623,106.62,16.08,-4.17
+resp_65,Validación 2025–jul 2026 (modelo A),Gran Concepción sumado,Mismo día de la semana más reciente,7623,106.62,18.52,-0.87
+resp_65,Validación 2025–jul 2026 (modelo A),Gran Concepción sumado,Mismo día del año pasado (t−364),7623,106.62,23.85,-5.25
+resp_65,Validación 2025–jul 2026 (modelo A),Tipo: Hospital,GRU final,30492,4.96,38.86,-4.34
+resp_65,Validación 2025–jul 2026 (modelo A),Tipo: Hospital,Mismo día de la semana más reciente,30492,4.96,52.3,-0.95
+resp_65,Validación 2025–jul 2026 (modelo A),Tipo: Hospital,Mismo día del año pasado (t−364),30492,4.96,52.82,-4.83
+resp_65,Validación 2025–jul 2026 (modelo A),Tipo: SAPU,GRU final,91252,2.95,51.56,-6.22
+resp_65,Validación 2025–jul 2026 (modelo A),Tipo: SAPU,Mismo día de la semana más reciente,91252,2.95,67.19,-0.78
+resp_65,Validación 2025–jul 2026 (modelo A),Tipo: SAPU,Mismo día del año pasado (t−364),91252,2.95,71.38,-1.99
+resp_65,Validación 2025–jul 2026 (modelo A),Tipo: SAR,GRU final,76027,5.17,41.58,-2.7
+resp_65,Validación 2025–jul 2026 (modelo A),Tipo: SAR,Mismo día de la semana más reciente,76027,5.17,53.15,-0.89
+resp_65,Validación 2025–jul 2026 (modelo A),Tipo: SAR,Mismo día del año pasado (t−364),76027,5.17,54.28,-7.64
+resp_65,Validación 2025–jul 2026 (modelo A),Días peak (> P90),GRU final,30481,9.19,40.84,-39.92
+resp_65,Validación 2025–jul 2026 (modelo A),Días peak (> P90),Mismo día de la semana más reciente,30481,9.19,42.51,-36.48
+resp_65,Validación 2025–jul 2026 (modelo A),Días peak (> P90),Mismo día del año pasado (t−364),30481,9.19,46.46,-42.44
+resp_65,Validación 2025–jul 2026 (modelo A),Horizonte +1 a +7,GRU final,99505,4.1,43.83,-4.41
+resp_65,Validación 2025–jul 2026 (modelo A),Horizonte +1 a +7,Mismo día de la semana más reciente,99505,4.1,56.69,-0.54
+resp_65,Validación 2025–jul 2026 (modelo A),Horizonte +1 a +7,Mismo día del año pasado (t−364),99505,4.1,59.65,-5.31
+resp_65,Validación 2025–jul 2026 (modelo A),Horizonte +8 a +14,GRU final,98266,4.11,44.92,-3.92
+resp_65,Validación 2025–jul 2026 (modelo A),Horizonte +8 a +14,Mismo día de la semana más reciente,98266,4.11,58.59,-1.19
+resp_65,Validación 2025–jul 2026 (modelo A),Horizonte +8 a +14,Mismo día del año pasado (t−364),98266,4.11,59.68,-5.18
+resp_riesgo,Validación 2025–jul 2026 (modelo A),Todos los centros,GRU final,197771,9.04,32.09,0.64
+resp_riesgo,Validación 2025–jul 2026 (modelo A),Todos los centros,Mismo día de la semana más reciente,197771,9.04,42.1,-0.97
+resp_riesgo,Validación 2025–jul 2026 (modelo A),Todos los centros,Mismo día del año pasado (t−364),197771,9.04,45.89,1.19
+resp_riesgo,Validación 2025–jul 2026 (modelo A),Gran Concepción sumado,GRU final,7623,234.58,12.59,0.64
+resp_riesgo,Validación 2025–jul 2026 (modelo A),Gran Concepción sumado,Mismo día de la semana más reciente,7623,234.58,16.12,-0.97
+resp_riesgo,Validación 2025–jul 2026 (modelo A),Gran Concepción sumado,Mismo día del año pasado (t−364),7623,234.58,21.45,1.19
+resp_riesgo,Validación 2025–jul 2026 (modelo A),Tipo: Hospital,GRU final,30492,15.38,23.63,0.46
+resp_riesgo,Validación 2025–jul 2026 (modelo A),Tipo: Hospital,Mismo día de la semana más reciente,30492,15.38,32.3,-1.25
+resp_riesgo,Validación 2025–jul 2026 (modelo A),Tipo: Hospital,Mismo día del año pasado (t−364),30492,15.38,35.99,-1.53
+resp_riesgo,Validación 2025–jul 2026 (modelo A),Tipo: SAPU,GRU final,91252,6.38,38.28,1.04
+resp_riesgo,Validación 2025–jul 2026 (modelo A),Tipo: SAPU,Mismo día de la semana más reciente,91252,6.38,50.81,-0.86
+resp_riesgo,Validación 2025–jul 2026 (modelo A),Tipo: SAPU,Mismo día del año pasado (t−364),91252,6.38,55.74,5.96
+resp_riesgo,Validación 2025–jul 2026 (modelo A),Tipo: SAR,GRU final,76027,9.69,32.59,0.43
+resp_riesgo,Validación 2025–jul 2026 (modelo A),Tipo: SAR,Mismo día de la semana más reciente,76027,9.69,41.46,-0.89
+resp_riesgo,Validación 2025–jul 2026 (modelo A),Tipo: SAR,Mismo día del año pasado (t−364),76027,9.69,44.41,-0.84
+resp_riesgo,Validación 2025–jul 2026 (modelo A),Días peak (> P90),GRU final,10567,20.87,34.76,-33.2
+resp_riesgo,Validación 2025–jul 2026 (modelo A),Días peak (> P90),Mismo día de la semana más reciente,10567,20.87,36.59,-33.51
+resp_riesgo,Validación 2025–jul 2026 (modelo A),Días peak (> P90),Mismo día del año pasado (t−364),10567,20.87,40.95,-38.41
+resp_riesgo,Validación 2025–jul 2026 (modelo A),Horizonte +1 a +7,GRU final,99505,9.02,31.4,-0.36
+resp_riesgo,Validación 2025–jul 2026 (modelo A),Horizonte +1 a +7,Mismo día de la semana más reciente,99505,9.02,40.92,-0.5
+resp_riesgo,Validación 2025–jul 2026 (modelo A),Horizonte +1 a +7,Mismo día del año pasado (t−364),99505,9.02,45.91,1.2
+resp_riesgo,Validación 2025–jul 2026 (modelo A),Horizonte +8 a +14,GRU final,98266,9.06,32.79,1.64
+resp_riesgo,Validación 2025–jul 2026 (modelo A),Horizonte +8 a +14,Mismo día de la semana más reciente,98266,9.06,43.3,-1.46
+resp_riesgo,Validación 2025–jul 2026 (modelo A),Horizonte +8 a +14,Mismo día del año pasado (t−364),98266,9.06,45.87,1.18

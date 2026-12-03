@@ -1,0 +1,1919 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Urgencias del Gran Concepción, 14 días antes</title>
+<style>
+/* ═══════════════ TIPOGRAFÍAS ═══════════════
+   Rutas relativas: scripts/empaquetar.py las convierte en base64 para el archivo final.
+   Instrument Serif, Mozilla Text y Fragment Mono · SIL Open Font License 1.1 */
+@font-face{font-family:'InstrumentSerif';font-style:normal;font-weight:400;font-display:block;
+  src:url(fonts/InstrumentSerif-Regular.woff2) format('woff2');}
+@font-face{font-family:'InstrumentSerif';font-style:italic;font-weight:400;font-display:block;
+  src:url(fonts/InstrumentSerif-Italic.woff2) format('woff2');}
+@font-face{font-family:'MozillaText';font-style:normal;font-weight:200 700;font-display:block;
+  src:url(fonts/MozillaText.woff2) format('woff2');}
+@font-face{font-family:'FragmentMono';font-style:normal;font-weight:400;font-display:block;
+  src:url(fonts/FragmentMono.woff2) format('woff2');}
+
+/* ═══════════════ SISTEMA ═══════════════
+   NO editar los colores aquí: se calculan desde CONFIG.tema (papel, tinta, acento) al cargar.
+   Estos valores son sólo el respaldo si el JS no corre. */
+:root{
+  --paper:#F4EFE6; --paper-2:#E5E1D8; --paper-rgb:244,239,230;
+  --ink:#17231F; --ink-deep:#0E1613; --ink-rgb:23,35,31; --ink-deep-rgb:14,22,19;
+  --mid:#2F6F62; --mid-rgb:47,111,98; --soft:#A0A29B;
+  --acc:#BF3F27; --acc-br:#CE6D5B; --acc-pale:#E7B6AD; --acc-rgb:191,63,39; --acc-br-rgb:206,109,91;
+  --on-acc:#FCF4F2; --on-acc-rgb:252,244,242;
+  --green:#178A68; --red:#C9531A;
+  --stage-bg:#080C0A;
+  --serif:'InstrumentSerif','Iowan Old Style',Georgia,serif;
+  --sans:'MozillaText',system-ui,sans-serif;
+  --mono:'FragmentMono',ui-monospace,monospace;
+  --ease:cubic-bezier(.22,.68,.24,1);
+  --ease-o:cubic-bezier(.16,1,.3,1);
+  --ease-io:cubic-bezier(.65,0,.35,1);
+  --pad-x:108px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;background:var(--stage-bg);overflow:hidden;}
+body{font-family:var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;}
+body.hide-cursor,body.hide-cursor *{cursor:none!important}
+
+/* ── escenario fijo 1600×900 que escala a la ventana ── */
+#wrap{position:fixed;inset:0;overflow:hidden;}
+#stage{width:1600px;height:900px;position:absolute;left:50%;top:50%;transform-origin:center center;overflow:hidden;
+  box-shadow:0 40px 120px rgba(0,0,0,.55);}
+
+/* ── láminas · 4 fondos. --fg-rgb y --hl cambian solos según el fondo:
+      usar rgba(var(--fg-rgb),.16) para reglas y var(--hl) para el acento y funciona en claro y oscuro ── */
+.slide{position:absolute;inset:0;overflow:hidden;opacity:0;visibility:hidden;
+  background:var(--paper);color:var(--ink);padding:118px var(--pad-x) 92px;display:flex;flex-direction:column;
+  --fg-rgb:var(--ink-rgb);--hl:var(--acc);--t0:.28s;}
+.slide>*{position:relative}
+.slide.active{opacity:1;visibility:visible;z-index:2}
+.slide.leaving{opacity:1;visibility:visible;z-index:1}
+.slide.dark{background:var(--ink);color:var(--paper);--fg-rgb:var(--paper-rgb);--hl:var(--acc-pale)}
+.slide.deep{background:var(--ink-deep);color:var(--paper);--fg-rgb:var(--paper-rgb);--hl:var(--acc-pale)}
+.slide.accent{background:var(--acc);color:var(--on-acc);--fg-rgb:var(--on-acc-rgb);--hl:var(--on-acc)}
+
+/* grano de papel */
+.slide::after{content:'';position:absolute;inset:0;pointer-events:none;opacity:.22;mix-blend-mode:multiply;z-index:8;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");}
+.slide.dark::after,.slide.deep::after,.slide.accent::after{mix-blend-mode:screen;opacity:.09}
+
+/* motivo generativo (portada, portadillas, cierre) · lo dibuja JS */
+.motivo{position:absolute!important;inset:0;width:1600px;height:900px;display:block}
+
+/* ═══════════════ TRANSICIONES ENTRE LÁMINAS ═══════════════
+   avanzar: barrido desde la derecha · retroceder: desde la izquierda · cambio de acto: paño de acento */
+@keyframes inF{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0 0 0 0)}}
+@keyframes inB{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes outF{to{transform:translateX(-110px);opacity:.3}}
+@keyframes outB{to{transform:translateX(110px);opacity:.3}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes fadeOut{to{opacity:0}}
+.slide.in-fwd{animation:inF .78s var(--ease-o) both}
+.slide.in-back{animation:inB .78s var(--ease-o) both}
+.slide.in-fade{animation:fade .5s var(--ease) both}
+.slide.out-fwd{animation:outF .78s var(--ease-o) both}
+.slide.out-back{animation:outB .78s var(--ease-o) both}
+.slide.out-fade{animation:fadeOut .5s var(--ease) both}
+#veil{position:absolute;inset:0;z-index:9;background:var(--acc);transform:scaleX(0);pointer-events:none}
+@keyframes vIn{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes vOut{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+#veil.in{animation:vIn .46s var(--ease-io) both}
+#veil.out{animation:vOut .5s var(--ease-io) both}
+#veil.in.fwd,#veil.out.back{transform-origin:right center}
+#veil.in.back,#veil.out.fwd{transform-origin:left center}
+
+/* ═══════════════ TIPOGRAFÍA ═══════════════ */
+.ante{font-family:var(--mono);font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--hl);margin-bottom:18px}
+.tit{font-family:var(--serif);font-weight:400;font-size:80px;line-height:1;letter-spacing:-.022em;max-width:1240px;text-wrap:balance}
+.tit em{font-style:italic;color:var(--hl)}
+.tit.xl{font-size:108px;line-height:.98;max-width:1320px}
+.tit.sm{font-size:60px}
+.baja{font-size:21px;line-height:1.5;max-width:780px;margin-top:22px;color:rgba(var(--fg-rgb),.76)}
+.baja i,.hint{font-style:italic;opacity:.7}
+h2,.h2{font-family:var(--serif);font-weight:400;font-size:44px;line-height:1.05;letter-spacing:-.016em}
+h3,.h3{font-family:var(--serif);font-weight:400;font-size:32px;line-height:1.1;letter-spacing:-.012em}
+.lead{font-size:26px;line-height:1.44}
+.body{font-size:20px;line-height:1.52}
+.small{font-size:17px;line-height:1.5}
+.mono{font-family:var(--mono)}
+.lbl,.k{font-family:var(--mono);font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:rgba(var(--fg-rgb),.6)}
+strong,.b{font-weight:600}
+.acc{color:var(--hl)}
+.mut{opacity:.62}
+.ref{font-family:var(--mono);font-size:.55em;color:var(--hl);margin-left:2px;vertical-align:super;line-height:0}
+.cap{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:rgba(var(--fg-rgb),.55);margin-top:14px}
+
+/* titular que entra palabra por palabra: <h1 class="tit" data-split> */
+.w{display:inline-block;overflow:hidden;vertical-align:top;padding:.14em .1em;margin:-.14em -.1em}
+.wi{display:inline-block;transform:translateY(118%)}
+@keyframes wordUp{from{transform:translateY(118%)}to{transform:none}}
+.slide.active .wi{animation:wordUp .95s var(--ease-o) both;animation-delay:calc(var(--t0) + var(--d,0s) + var(--i)*.06s)}
+.slide.leaving .wi{transform:none}
+
+/* ── folio: lo inserta JS en cada lámina ── */
+.folio{position:absolute!important;left:var(--pad-x);right:var(--pad-x);top:46px;display:flex;align-items:center;gap:18px;z-index:4;
+  font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:rgba(var(--fg-rgb),.58);white-space:nowrap}
+.folio b{font-weight:400;color:var(--hl)}
+.folio .fo-r{flex:1;height:1px;background:rgba(var(--fg-rgb),.26);transform:scaleX(0);transform-origin:left center}
+.slide.active .folio .fo-r{animation:growW 1.2s var(--ease-o) both;animation-delay:var(--t0)}
+.slide.leaving .folio .fo-r{transform:none}
+.folio .fo-s{display:flex;gap:6px}
+.folio .fo-s i{width:6px;height:6px;border-radius:50%;background:rgba(var(--fg-rgb),.22);transition:background .3s}
+.folio .fo-s i.on{background:var(--hl)}
+
+/* ── cabecera de lámina y sus 4 ubicaciones ── */
+.hd{margin-bottom:34px}
+.grow{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center}
+.grow.top{justify-content:flex-start}
+.row{display:flex}.col{display:flex;flex-direction:column}
+/* tit-side: titular en un riel a la izquierda */
+.slide.tit-side{flex-direction:row;gap:72px}
+.tit-side>.hd{flex:0 0 400px;margin:0;padding-right:44px;display:flex;flex-direction:column}
+.tit-side>.hd::after{content:'';position:absolute;right:0;top:0;bottom:0;width:1px;background:rgba(var(--fg-rgb),.22);transform:scaleY(0);transform-origin:center top}
+.slide.active.tit-side>.hd::after{animation:growH 1.1s var(--ease-o) both;animation-delay:var(--t0)}
+.slide.leaving.tit-side>.hd::after{transform:none}
+.tit-side .tit{font-size:62px}
+.tit-side .baja{font-size:18.5px;margin-top:auto}
+.tit-side>.grow{min-width:0}
+/* tit-bottom: la figura manda, el titular va abajo */
+.slide.tit-bottom{flex-direction:column-reverse}
+.tit-bottom>.hd{margin:30px 0 0}
+.tit-bottom .tit{font-size:66px}
+/* tit-center: una afirmación sola */
+.slide.tit-center{justify-content:center}
+
+/* ── barra de progreso por actos, HUD, índice y zonas de clic ── */
+#prog{position:fixed;left:0;right:0;bottom:0;height:3px;display:flex;gap:3px;z-index:60}
+#prog .pg{background:rgba(255,255,255,.13)}
+#prog .pg i{display:block;height:100%;width:0;background:var(--acc-br);transition:width .5s var(--ease)}
+#hud{position:fixed;right:16px;top:16px;display:flex;gap:8px;z-index:70;opacity:0;transition:opacity .35s}
+#hud.show{opacity:1}
+#hud button{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+  background:rgba(var(--paper-rgb),.1);color:var(--paper);border:1px solid rgba(var(--paper-rgb),.22);
+  padding:8px 13px;border-radius:2px;cursor:pointer;backdrop-filter:blur(8px);transition:.2s}
+#hud button:hover{background:rgba(var(--paper-rgb),.22)}
+#idx{position:fixed;inset:0;background:rgba(var(--ink-deep-rgb),.97);z-index:80;padding:56px 72px;
+  display:none;color:var(--paper);overflow:auto;backdrop-filter:blur(20px)}
+#idx.on{display:block}
+#idx h2{font-size:54px;margin-bottom:30px}
+#idx h2 em{color:var(--acc-pale)}
+#idx .acts{display:grid;grid-template-columns:repeat(4,1fr);gap:34px 46px}
+#idx .act-t{font-family:var(--mono);font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--acc-pale);
+  padding-bottom:9px;border-bottom:1px solid rgba(var(--paper-rgb),.2);margin-bottom:12px}
+#idx a{display:flex;gap:12px;color:var(--paper);text-decoration:none;padding:5px 0;font-size:15px;
+  opacity:.72;transition:.15s;line-height:1.3;cursor:pointer}
+#idx a:hover{opacity:1;transform:translateX(4px)}
+#idx a b{font-family:var(--mono);font-size:12px;opacity:.5;min-width:24px;font-weight:400}
+#idx a.cur{opacity:1;color:var(--acc-pale)}
+.zone{position:fixed;top:0;bottom:0;width:10%;z-index:50;cursor:pointer}
+.zone.l{left:0}.zone.r{right:0}
+
+/* ═══════════════ ANIMACIONES DE ENTRADA ═══════════════
+   <div data-a="rise" style="--d:.3s"> · sólo corren con la lámina activa · catálogo en references/movimiento.md */
+@keyframes rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+@keyframes growW{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes growH{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes pop{0%{opacity:0;transform:scale(.6)}60%{transform:scale(1.04)}100%{opacity:1;transform:scale(1)}}
+@keyframes drawIn{to{stroke-dashoffset:0}}
+@keyframes wkin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes maskIn{from{clip-path:inset(-20% 100% -20% -20%)}to{clip-path:inset(-20% -20% -20% -20%)}}
+@keyframes maskUp{from{clip-path:inset(100% -20% -20% -20%)}to{clip-path:inset(-20% -20% -20% -20%)}}
+@keyframes blurIn{from{opacity:0;filter:blur(16px)}to{opacity:1;filter:blur(0)}}
+@keyframes markIn{to{background-size:100% .36em}}
+.slide [data-a]{opacity:0}
+.slide.active [data-a]{animation-delay:calc(var(--t0) + var(--d,0s))}
+.slide.active [data-a="rise"]{animation-name:rise;animation-duration:.82s;animation-timing-function:var(--ease-o);animation-fill-mode:both}
+.slide.active [data-a="fade"]{animation-name:fade;animation-duration:.9s;animation-timing-function:var(--ease);animation-fill-mode:both}
+.slide.active [data-a="pop"]{animation-name:pop;animation-duration:.6s;animation-timing-function:var(--ease-o);animation-fill-mode:both}
+.slide.active [data-a="blur"]{animation-name:blurIn;animation-duration:1s;animation-timing-function:var(--ease);animation-fill-mode:both}
+.slide.active [data-a="w"],.slide.active [data-a="rule"]{opacity:1;transform-origin:left center;animation-name:growW;animation-duration:1.05s;animation-timing-function:var(--ease-o);animation-fill-mode:both}
+.slide.active [data-a="up"]{opacity:1;transform-origin:center bottom;animation-name:growH;animation-duration:1s;animation-timing-function:var(--ease-o);animation-fill-mode:both}
+.slide.active [data-a="mask"]{opacity:1;animation-name:maskIn;animation-duration:1.1s;animation-timing-function:var(--ease-o);animation-fill-mode:both}
+.slide.active [data-a="maskup"]{opacity:1;animation-name:maskUp;animation-duration:1.2s;animation-timing-function:var(--ease-o);animation-fill-mode:both}
+.slide.active [data-a="draw"]{opacity:1;animation-name:drawIn;animation-duration:1.4s;animation-timing-function:var(--ease);animation-fill-mode:both}
+.slide [data-a="mark"]{opacity:1;background:linear-gradient(rgba(var(--acc-rgb),.28),rgba(var(--acc-rgb),.28)) no-repeat 0 88%/0% .36em}
+.slide.active [data-a="mark"]{animation-name:markIn;animation-duration:.9s;animation-timing-function:var(--ease-o);animation-fill-mode:both}
+.slide.leaving [data-a]{opacity:1}
+.slide.leaving [data-a="draw"]{stroke-dashoffset:0}
+.slide.leaving [data-a="mark"]{background-size:100% .36em}
+/* movimiento continuo: sólo con la lámina activa */
+@keyframes fl26{to{stroke-dashoffset:-26}}
+.flow2{animation:fl26 1.15s linear infinite}
+@keyframes blink{0%,45%{opacity:1}50%,100%{opacity:0}}
+.cursorblink{animation:blink 1.1s steps(1) infinite}
+.slide:not(.active) .flow2,.slide:not(.active) .cursorblink,.slide:not(.active) .loopy{animation-play-state:paused!important}
+
+/* pasos dentro de la lámina: <div data-step="1"> · → revela, ← deshace */
+.slide [data-step]{opacity:0;transform:translateY(18px);transition:opacity .6s var(--ease),transform .7s var(--ease-o)}
+.slide [data-step].s-on{opacity:1;transform:none}
+.slide[data-step-focus] [data-step].s-past{opacity:.34}
+
+/* paralaje leve con el mouse: <div data-par style="--par:8px"> (sin data-a en el mismo elemento) */
+[data-par]{transform:translate(calc(var(--mx,0)*var(--par,8px)),calc(var(--my,0)*var(--par,8px)));transition:transform .7s var(--ease-o)}
+
+/* ═══════════════ PORTADA · cabecera de revista ═══════════════ */
+.slide.cvr{padding:0}
+.mast{position:absolute!important;left:var(--pad-x);right:var(--pad-x);top:54px;display:flex;align-items:center;gap:22px;z-index:3;
+  font-family:var(--mono);font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;color:rgba(var(--fg-rgb),.62)}
+.mast i{flex:1;height:1px;background:rgba(var(--fg-rgb),.3)}
+.cvr-tx{position:absolute!important;left:var(--pad-x);bottom:124px;z-index:3;max-width:960px}
+.cvr-t{font-size:158px;line-height:.9;letter-spacing:-.03em}
+.cvr-l{font-size:22px;line-height:1.5;color:rgba(var(--fg-rgb),.66);margin-top:34px;max-width:620px}
+.firma{position:absolute!important;right:var(--pad-x);bottom:124px;text-align:right;font-size:16px;line-height:1.8;color:rgba(var(--fg-rgb),.6);z-index:3}
+.firma b{font-weight:600;color:rgba(var(--fg-rgb),.92)}
+
+/* ═══════════════ PORTADILLA · numeral + sumario ═══════════════ */
+.pd-num{position:absolute!important;right:84px;top:44px;font-family:var(--serif);font-style:italic;font-size:440px;line-height:1;
+  letter-spacing:-.04em;color:var(--acc-br);z-index:1;pointer-events:none}
+.pd-tx{position:absolute!important;left:var(--pad-x);bottom:104px;max-width:820px;z-index:2}
+.pd-sum{position:absolute!important;right:var(--pad-x);bottom:104px;width:430px;list-style:none;z-index:2}
+.pd-sum li{display:flex;gap:18px;align-items:baseline;padding:12px 0;border-top:1px solid rgba(var(--fg-rgb),.22);font-size:18px;line-height:1.3}
+.pd-sum li:last-child{border-bottom:1px solid rgba(var(--fg-rgb),.22)}
+.pd-sum b{font-family:var(--mono);font-weight:400;font-size:12.5px;color:var(--hl);flex:0 0 26px}
+
+/* pregunta / afirmación: puntos que laten mientras la sala piensa */
+.dots{position:absolute!important;right:var(--pad-x);bottom:98px;display:flex;gap:10px}
+.dots i{width:9px;height:9px;border-radius:50%;background:currentColor;opacity:.3;animation:pulseDot 2.4s infinite}
+.dots i:nth-child(2){animation-delay:.3s}.dots i:nth-child(3){animation-delay:.6s}
+@keyframes pulseDot{0%,100%{opacity:.22;transform:scale(1)}50%{opacity:.9;transform:scale(1.35)}}
+
+/* ═══════════════ FORMAS (documentadas en references/formas.md) ═══════════════ */
+
+/* dato a sangre + notas al margen */
+.dato{flex-direction:row;align-items:flex-end;justify-content:flex-start;gap:84px}
+.dato-n{flex:1;min-width:0}
+.dato-n>span{display:inline-block;font-family:var(--serif);font-size:400px;line-height:.78;letter-spacing:-.04em}
+.dato-n small{display:block;font-size:24px;line-height:1.35;margin-top:34px;max-width:580px;color:rgba(var(--fg-rgb),.78)}
+.margen{flex:0 0 380px;border-left:1px solid rgba(var(--fg-rgb),.22);padding-left:30px;display:flex;flex-direction:column;gap:24px}
+.nota{display:flex;gap:14px}
+.nota b{font-family:var(--mono);font-weight:400;font-size:12px;color:var(--hl);padding-top:4px}
+.nota p{font-size:16.5px;line-height:1.48;color:rgba(var(--fg-rgb),.74)}
+.mnum-l{display:flex;align-items:baseline;gap:14px;margin-top:26px;font-size:17px;color:rgba(var(--fg-rgb),.7)}
+.mnum{display:inline-block;font-family:var(--serif);font-weight:400;font-size:84px;line-height:.8;letter-spacing:-.03em;color:var(--hl)}
+
+/* foco progresivo: lista en que el paso actual se abre */
+.fi{display:flex;gap:30px;padding:26px 0;border-top:1px solid rgba(var(--fg-rgb),.18)}
+.fi:last-child{border-bottom:1px solid rgba(var(--fg-rgb),.18)}
+.fn{font-family:var(--serif);font-style:italic;font-size:64px;line-height:.8;color:var(--hl);flex:0 0 60px}
+.fi h3{font-size:40px;line-height:1.05}
+.fi p{font-size:19px;line-height:1.5;color:rgba(var(--fg-rgb),.76);max-width:720px;margin-top:14px;max-height:170px;overflow:hidden;
+  transition:max-height .7s var(--ease-o),opacity .5s var(--ease),margin .6s var(--ease-o)}
+.foco .fi[data-step]{opacity:.34;transform:none;transition:opacity .5s var(--ease)}
+.foco .fi[data-step].s-past{opacity:.5}
+.foco .fi[data-step].s-now{opacity:1}
+.foco .fi[data-step]:not(.s-now) p{max-height:0;opacity:0;margin-top:0}
+
+/* mosaico editorial */
+.mosaico{display:grid;grid-template-columns:repeat(12,1fr);grid-template-rows:1fr 1fr;gap:16px;height:472px}
+.mz{border:1px solid rgba(var(--fg-rgb),.18);padding:24px 26px;display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden}
+.mz.ink{background:var(--ink);color:var(--paper);border-color:var(--ink);--fg-rgb:var(--paper-rgb);--hl:var(--acc-pale)}
+.mz.acc{background:var(--acc);color:var(--on-acc);border-color:var(--acc);--fg-rgb:var(--on-acc-rgb);--hl:var(--on-acc)}
+.mz .n{font-family:var(--serif);font-size:170px;line-height:.82;letter-spacing:-.035em;margin-top:auto}
+.mz .n.md{font-size:104px}
+.mz .t{font-size:17px;line-height:1.45;color:rgba(var(--fg-rgb),.78);margin-top:14px}
+.mz q{font-family:var(--serif);font-style:italic;font-size:31px;line-height:1.14;quotes:'«' '»';margin:auto 0 0}
+.mini{display:flex;align-items:flex-end;gap:8px;flex:1;margin-top:16px;min-height:0}
+.mini i{flex:1;height:var(--v);background:rgba(var(--fg-rgb),.22)}
+.mini i.hi{background:var(--hl)}
+.kv{display:flex;justify-content:space-between;align-items:baseline;gap:20px;padding:11px 0;border-top:1px solid rgba(var(--fg-rgb),.16);font-size:17px}
+.k+.kv{margin-top:14px}
+.kv b{font-family:var(--mono);font-weight:400;font-size:15px;color:var(--hl)}
+
+/* comparador deslizante antes / después */
+.cmp{position:relative;width:1240px;height:432px;margin:0 auto;overflow:hidden;border:1px solid rgba(var(--fg-rgb),.22);--x:50%;
+  user-select:none;touch-action:none;cursor:ew-resize}
+.cmp-a,.cmp-b{position:absolute;inset:0;padding:30px 46px;display:flex;flex-direction:column}
+.cmp-a{background:var(--paper-2)}
+.cmp-b{background:var(--ink);color:var(--paper);--fg-rgb:var(--paper-rgb);--hl:var(--acc-pale);clip-path:inset(0 0 0 var(--x))}
+.cmp .k{margin-bottom:10px}
+.cmp-b .k{text-align:right;color:var(--hl)}
+.cr{display:grid;grid-template-columns:1fr 1.25fr 130px;gap:30px;align-items:baseline;padding:17px 0;border-top:1px solid rgba(var(--fg-rgb),.18);font-size:20px}
+.cr b{font-family:var(--serif);font-weight:400;font-size:31px;line-height:1}
+.cr span{color:rgba(var(--fg-rgb),.72)}
+.cr i{font-family:var(--mono);font-style:normal;font-size:17px;text-align:right;color:var(--hl)}
+.cmp-h{position:absolute;top:0;bottom:0;left:var(--x);width:2px;margin-left:-1px;background:var(--acc);pointer-events:none}
+.cmp-h::after{content:'‹ ›';position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;
+  background:var(--acc);color:var(--on-acc);font-family:var(--mono);font-size:15px;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 6px 20px rgba(0,0,0,.25)}
+
+/* cinta de tiempo que se dibuja hito a hito: style="--n:5" */
+.cinta{position:relative;display:grid;grid-template-columns:repeat(var(--n),1fr);width:100%}
+.cinta::before{content:'';position:absolute;left:0;right:0;top:53px;height:1px;background:rgba(var(--fg-rgb),.24)}
+.cinta-fl{position:absolute;left:0;top:52px;height:3px;background:var(--hl);transition:width .9s var(--ease-o);
+  width:calc(max(0, var(--at,0) - 1) / var(--n) * 100% + min(1, var(--at,0)) * 15px)}
+.ht{padding-right:28px}
+.ht .f{font-family:var(--mono);font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;height:34px;color:rgba(var(--fg-rgb),.62)}
+.ht .p{width:15px;height:15px;border-radius:50%;background:var(--paper);border:2px solid rgba(var(--fg-rgb),.4);margin:12px 0 30px;position:relative;z-index:1;
+  transition:background .4s,border-color .4s,box-shadow .5s}
+.ht.s-on .p,.ht:not([data-step]) .p{background:var(--hl);border-color:var(--hl)}
+.ht.s-now .p{box-shadow:0 0 0 8px rgba(var(--acc-rgb),.16)}
+.ht h3{font-size:34px}
+.ht p{font-size:17px;line-height:1.46;color:rgba(var(--fg-rgb),.74);margin-top:12px}
+.cinta .ht[data-step]{opacity:.3;transform:none;transition:opacity .6s var(--ease)}
+.cinta .ht[data-step].s-on{opacity:1}
+
+/* cuadrícula de unidades 10×10: <div class="unid" data-on="37" data-on2="12"> */
+.unirow{display:flex;gap:64px;align-items:center}
+.unid{display:grid;grid-template-columns:repeat(10,1fr);gap:7px;width:390px;flex:none}
+.unid i{aspect-ratio:1;background:rgba(var(--fg-rgb),.1);opacity:0}
+.unid i.on{background:var(--hl)}
+.unid i.on2{background:var(--mid)}
+.slide.active .unid i{animation:pop .5s var(--ease-o) both;animation-delay:calc(var(--t0) + .3s + var(--i)*9ms)}
+.slide.leaving .unid i{opacity:1}
+.leg{display:flex;flex-direction:column;gap:22px;flex:1;min-width:0}
+.leg div{display:flex;align-items:center;gap:18px;border-top:1px solid rgba(var(--fg-rgb),.18);padding-top:16px}
+.leg b{font-family:var(--serif);font-weight:400;font-size:84px;line-height:.85;letter-spacing:-.03em;flex:0 0 132px}
+.leg .l1 b{color:var(--hl)}.leg .l2 b{color:var(--mid)}
+.leg div>span{font-size:18px;line-height:1.4;color:rgba(var(--fg-rgb),.75)}
+
+/* gráfico de pendiente: lo dibuja JS desde data-pend */
+.pendrow{display:flex;gap:56px;align-items:center}
+.pend{flex:1;min-width:0}
+.pend svg{width:100%;height:auto;display:block;overflow:visible}
+.pend .ax{stroke:rgba(var(--fg-rgb),.25);stroke-width:1}
+.pend .ln{fill:none;stroke:rgba(var(--fg-rgb),.32);stroke-width:1.6}
+.pend .hi .ln{stroke:var(--hl);stroke-width:3.2}
+.pend circle{fill:var(--paper);stroke:rgba(var(--fg-rgb),.45);stroke-width:1.6}
+.pend .hi circle{fill:var(--hl);stroke:var(--hl)}
+.pend text{font-family:var(--sans);font-size:24px;fill:rgba(var(--fg-rgb),.72)}
+.pend .hi text{fill:var(--hl);font-weight:600}
+.pend .v{font-family:var(--mono);font-size:21px}
+.pend .axl{font-family:var(--mono);font-size:16px;letter-spacing:.14em;text-transform:uppercase;fill:rgba(var(--fg-rgb),.55);font-weight:400}
+
+/* tabla editorial + recuadro */
+.tedrow{display:flex;gap:56px;align-items:flex-start}
+.ted{flex:1;border-collapse:collapse}
+.ted th{font-family:var(--mono);font-weight:400;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;text-align:left;
+  padding:0 18px 12px 16px;color:rgba(var(--fg-rgb),.58);border-bottom:1.5px solid rgba(var(--fg-rgb),.55)}
+.ted td{padding:15px 18px 15px 16px;border-bottom:1px solid rgba(var(--fg-rgb),.15);font-size:18.5px;line-height:1.3;vertical-align:middle}
+.ted td.nm{font-family:var(--serif);font-size:29px;line-height:1.05;white-space:nowrap}
+.ted td.num{font-family:var(--mono);font-size:16px;white-space:nowrap}
+.ted .num{text-align:right}
+.ted tr.hi td{background:rgba(var(--acc-rgb),.08)}
+.ted tr.hi td:first-child{box-shadow:inset 3px 0 0 var(--acc)}
+.ted tr.hi .nm{color:var(--hl)}
+.ted .bar{width:230px}
+.ted .bar i{display:block;height:10px;width:var(--v);background:rgba(var(--fg-rgb),.26)}
+.ted tr.hi .bar i{background:var(--hl)}
+.recuadro{flex:0 0 350px;border-top:3px solid rgb(var(--fg-rgb));background:rgba(var(--fg-rgb),.06);padding:20px 26px 26px}
+.recuadro .k{color:var(--hl)}
+.recuadro p{font-family:var(--serif);font-size:27px;line-height:1.2;margin-top:12px}
+.recuadro p+p{font-family:var(--sans);font-size:16px;line-height:1.5;color:rgba(var(--fg-rgb),.72)}
+
+/* cita a página completa */
+.cita{padding-left:150px;max-width:1320px}
+.cita::before{content:'«';position:absolute;left:-12px;top:-86px;font-family:var(--serif);font-size:300px;line-height:1;color:var(--hl)}
+.cita blockquote{font-family:var(--serif);font-size:74px;line-height:1.04;letter-spacing:-.02em;text-wrap:balance}
+.cita blockquote em{color:var(--hl)}
+.cita cite{display:block;margin-top:40px;font-style:normal;font-family:var(--mono);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:rgba(var(--fg-rgb),.6)}
+
+/* zoom a detalle: data-zoom="escala,x%,y%; …" (uno por paso, el primero es la vista general) */
+.zoomrow{display:flex;gap:56px;align-items:stretch;width:100%}
+.zoom{flex:0 0 880px;height:460px;overflow:hidden;border:1px solid rgba(var(--fg-rgb),.22);background:var(--paper-2);position:relative}
+.zoom-in{position:absolute;inset:0;transform-origin:0 0;transition:transform 1.2s var(--ease-io)}
+.zoom svg{width:100%;height:100%;display:block}
+.zoom .zb rect{fill:var(--paper);stroke:rgba(var(--ink-rgb),.5);stroke-width:1.2}
+.zoom .zb.hi rect{stroke:var(--acc);stroke-width:2}
+.zoom .zt{font-family:var(--serif);font-size:27px;fill:var(--ink)}
+.zoom .zb.hi .zt{fill:var(--acc)}
+.zoom .zs{font-family:var(--sans);font-size:11px;fill:rgba(var(--ink-rgb),.6)}
+.zoom .zx{font-family:var(--mono);font-size:7.5px;fill:rgba(var(--ink-rgb),.78)}
+.zoom .za{fill:none;stroke:rgba(var(--ink-rgb),.55);stroke-width:1.6}
+.zcaps{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center}
+.zcaps .fi{padding:18px 0;gap:20px}
+.zcaps .fn{font-size:44px;flex:0 0 36px}
+.zcaps .fi h3{font-size:30px}
+.zcaps .fi p{font-size:16.5px;margin-top:10px}
+
+/* escena 3D: data-e3d="vivo" (three.js, vendor/visor3d.js) o "video" (render de Blender). Ver references/tres-d.md
+   La figura mide 880×460 junto a .zcaps; .e3d.ancho ocupa todo el ancho (1384×520). Rótulos .e3d-lbl con data-desde/data-hasta. */
+.e3drow{display:flex;gap:56px;align-items:stretch;width:100%}
+.e3d{flex:0 0 880px;height:460px;position:relative;overflow:hidden;border-top:1.5px solid rgba(var(--fg-rgb),.5);border-bottom:1px solid rgba(var(--fg-rgb),.18)}
+.e3d.ancho{flex:1 1 auto;width:100%;height:520px}
+.e3d>canvas,.e3d>video{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover}
+.e3d>canvas{cursor:grab;touch-action:none}.e3d>canvas:active{cursor:grabbing}
+.e3d-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
+.e3d.sin3d>canvas,.e3d.sin3d>video{display:none}.e3d.sin3d .e3d-poster{display:block}
+.e3d.sin3d:not(:has(.e3d-poster[src]))::after{content:'Escena 3D · falta vendor/visor3d.js, el modelo o el póster';position:absolute;inset:0;display:flex;
+  align-items:center;justify-content:center;font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:rgba(var(--fg-rgb),.5)}
+.e3d-lbl{position:absolute;z-index:2;transform:translate(-50%,-100%);margin-top:-14px;pointer-events:none;white-space:nowrap;
+  font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:rgba(var(--fg-rgb),.85);
+  padding:5px 9px;background:rgba(var(--paper-rgb),.86);border-left:2px solid var(--hl);opacity:0;transition:opacity .5s var(--ease)}
+.dark .e3d-lbl,.deep .e3d-lbl{background:rgba(var(--ink-rgb),.82)}
+.e3d-lbl b{font-family:var(--serif);font-weight:400;font-size:22px;letter-spacing:-.01em;text-transform:none;color:var(--hl);margin-right:6px}
+.e3d-lbl.on{opacity:1}.e3d-lbl.detras{opacity:0}
+.e3d-lbl::after{content:'';position:absolute;left:-2px;top:100%;width:1px;height:14px;background:var(--hl)}
+
+/* equipo en duotono (foto → tinta y acento); iniciales si no hay foto */
+.eq{display:grid;grid-template-columns:repeat(4,1fr);gap:30px;width:100%}
+.eq-f{aspect-ratio:1/1;background:var(--acc-pale);position:relative;overflow:hidden;isolation:isolate}
+.eq-f img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.15);mix-blend-mode:multiply;display:block}
+.eq-f::after{content:'';position:absolute;inset:0;background:var(--ink);mix-blend-mode:lighten;pointer-events:none}
+.eq-f.ini{background:rgba(var(--fg-rgb),.07);display:flex;align-items:flex-end;padding:22px 24px;font-family:var(--serif);font-style:italic;
+  font-size:130px;line-height:.8;letter-spacing:-.03em;color:var(--hl)}
+.eq-f.ini::after{display:none}
+.eq-nm{font-family:var(--serif);font-size:31px;line-height:1.05;margin-top:18px}
+.eq-rl{font-family:var(--mono);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--hl);margin-top:8px}
+.eq p{font-size:16px;line-height:1.46;color:rgba(var(--fg-rgb),.72);margin-top:10px}
+
+/* foto a sangre en duotono con pie: <section class="slide sangre"> + <figure class="sangre-f"><img></figure> */
+.sangre-f{position:absolute!important;top:0;bottom:0;right:0;width:46%;background:var(--acc-pale);isolation:isolate;overflow:hidden}
+.sangre-f img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.15);mix-blend-mode:multiply;display:block}
+.sangre-f::after{content:'';position:absolute;inset:0;background:var(--ink);mix-blend-mode:lighten;pointer-events:none}
+.slide.sangre>.hd,.slide.sangre>.grow{max-width:46%}
+.slide.sangre .folio{right:calc(46% + 48px)}
+.pie{position:absolute!important;right:calc(46% + 24px);bottom:92px;writing-mode:vertical-rl;transform:rotate(180deg);
+  font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:rgba(var(--fg-rgb),.55)}
+
+/* terminal del agente (se escribe sola) */
+.split{display:flex;gap:70px;align-items:center;width:100%}
+.split .tx{flex:1;min-width:0}
+.split .tx p{font-size:21px;line-height:1.5;color:rgba(var(--fg-rgb),.8)}
+.split .tx p+p{margin-top:16px}
+.split .tx q{quotes:'«' '»';font-family:var(--serif);font-style:italic;font-size:1.25em;color:var(--hl)}
+.term{background:var(--ink-deep);border:1px solid rgba(var(--paper-rgb),.14);border-radius:5px;
+  font-family:var(--mono);font-size:16px;line-height:1.9;padding:24px 28px;
+  width:800px;height:372px;overflow:hidden;position:relative;box-shadow:0 30px 70px rgba(0,0,0,.3)}
+.term .tbar{position:absolute;top:0;left:0;right:0;height:33px;background:rgba(var(--paper-rgb),.05);display:flex;align-items:center;gap:7px;padding:0 13px}
+.term .tbar i{width:9px;height:9px;border-radius:50%;background:rgba(var(--paper-rgb),.2)}
+.term .tbody{margin-top:28px;color:rgba(var(--paper-rgb),.88)}
+.term .ok{color:#3FC79A}.term .warn{color:var(--acc-pale)}.term .cm{opacity:.45}.term .no{color:#FF8A5C}
+
+/* acuerdos que se marcan en vivo */
+.pacts{display:flex;flex-direction:column;width:100%}
+.pacts button{display:flex;align-items:center;gap:28px;background:none;border:0;border-top:1px solid rgba(var(--fg-rgb),.34);
+  color:inherit;text-align:left;padding:20px 0;cursor:pointer;font-family:var(--serif);font-size:42px;letter-spacing:-.015em;line-height:1.08}
+.pacts button:last-child{border-bottom:1px solid rgba(var(--fg-rgb),.34)}
+.pacts button i{flex:0 0 30px;height:30px;border:1.5px solid rgba(var(--fg-rgb),.7);border-radius:50%;position:relative;transition:.25s}
+.pacts button span{transition:opacity .3s}
+.pacts button em{margin-left:auto;font-family:var(--mono);font-style:normal;font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:0;transition:opacity .3s}
+.pacts button.on i{background:rgb(var(--fg-rgb));border-color:rgb(var(--fg-rgb))}
+.pacts button.on i::after{content:'';position:absolute;left:10px;top:5px;width:7px;height:13px;border:solid var(--acc);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.pacts button.on span{opacity:.6}
+.pacts button.on em{opacity:.8}
+
+/* cierre: próximos pasos con fecha */
+.prox{display:flex;flex-direction:column;max-width:860px;margin-top:46px}
+.prox div{display:flex;gap:30px;align-items:baseline;padding:16px 0;border-top:1px solid rgba(var(--fg-rgb),.24)}
+.prox b{font-family:var(--mono);font-weight:400;font-size:14px;letter-spacing:.08em;color:var(--hl);flex:0 0 150px}
+.prox span{font-size:22px;line-height:1.35}
+
+/* marca en cada lámina (la inserta JS si hay logos en CONFIG) */
+.brandmark{position:absolute!important;left:var(--pad-x);bottom:30px;z-index:5;pointer-events:none;opacity:.7}
+.brandmark img{height:40px;width:auto;display:block}
+
+/* temporizador de actividad: <section class="slide" data-min="10"> */
+.timerbox{position:absolute!important;right:98px;bottom:78px;z-index:55;width:206px;text-align:center;cursor:pointer;
+  user-select:none;background:none;border:0;color:inherit;font-family:inherit;padding:0}
+.timerbox .ring{position:relative;width:186px;height:186px;margin:0 auto}
+.timerbox svg{width:186px;height:186px;transform:rotate(-90deg);display:block}
+.timerbox .trk{fill:none;stroke:currentColor;stroke-width:3;opacity:.2}
+.timerbox .prg{fill:none;stroke:var(--hl);stroke-width:3;stroke-linecap:round;transition:stroke-dashoffset .5s linear}
+.timerbox .tv{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-family:var(--serif);font-size:58px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.timerbox .tl{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;margin-top:13px;opacity:.6}
+.timerbox.paused .tv{opacity:.5}
+@keyframes timeUp{0%,100%{opacity:1}50%{opacity:.25}}
+.timerbox.done .tv,.timerbox.done .prg{animation:timeUp 1.1s ease-in-out infinite}
+
+/* ═══════════════ COMPONENTES DEL PROYECTO ═══════════════
+   Los propios de cada presentación van aquí, con un prefijo de 2 letras.
+   Los del catálogo de /presentacion-editorial (Gantt, matriz, anillos…) se pueden pegar tal cual: usan las mismas variables. */
+
+
+/* ═══════════════ IMPRESIÓN · Ctrl+P = una lámina por página ═══════════════ */
+@media print{
+  @page{size:1600px 900px;margin:0}
+  html,body{overflow:visible;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #wrap{position:static;display:block;overflow:visible}
+  #stage{position:static!important;transform:none!important;width:1600px;height:auto;box-shadow:none;overflow:visible}
+  .slide{position:relative;opacity:1!important;visibility:visible!important;height:900px;overflow:hidden;animation:none!important;transform:none!important;clip-path:none!important;
+    page-break-after:always;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .slide:last-of-type{page-break-after:auto;break-after:auto}
+  .slide [data-a]{opacity:1!important;animation:none!important;transform:none!important;clip-path:none!important;filter:none!important}
+  .slide [data-a="draw"]{stroke-dashoffset:0!important}
+  .slide [data-a="mark"]{background-size:100% .36em!important}
+  .wi,.folio .fo-r,.tit-side>.hd::after{transform:none!important;animation:none!important}
+  .slide [data-step]{opacity:1!important;transform:none!important}
+  .foco .fi p{max-height:none!important;opacity:1!important;margin-top:10px!important}
+  .cinta-fl{width:100%!important}
+  .ht .p{background:var(--hl)!important;border-color:var(--hl)!important}
+  .unid i{opacity:1!important;animation:none!important}
+  .zoom-in{transform:none!important}
+  .cmp{display:grid;grid-template-columns:1fr 1fr}
+  .cmp-a,.cmp-b{position:static;clip-path:none;padding:26px 32px}
+  .cmp .cr{grid-template-columns:1fr auto;gap:2px 16px;padding:11px 0}
+  .cmp .cr b{grid-column:1/3}
+  .cmp-h{display:none}
+  [data-par]{transform:none!important}
+  .e3d>canvas,.e3d>video{display:none!important}
+  .e3d .e3d-poster{display:block!important}
+  .e3d-lbl{opacity:0!important}
+  .e3d-lbl.fin{opacity:1!important;left:var(--fx)!important;top:var(--fy)!important}
+  #hud,#prog,.zone,#idx,#veil,.timerbox,.dots,.folio .fo-s{display:none!important}
+  .slide::after{display:none!important}               /* el grano obliga a rasterizar la página */
+}
+/* sin movimiento: prefers-reduced-motion o ?quieto en la URL (JS pone html.quieto). Sirve también para capturas. */
+.quieto .slide,.quieto .slide.active [data-a],.quieto .slide.active .wi,.quieto .slide.active .unid i,.quieto .folio .fo-r,.quieto .tit-side>.hd::after{animation:none!important}
+.quieto .slide [data-a],.quieto .unid i{opacity:1!important}
+.quieto .slide [data-a="draw"]{stroke-dashoffset:0!important}
+.quieto .slide [data-a="mark"]{background-size:100% .36em!important}
+.quieto .wi,.quieto .folio .fo-r,.quieto .tit-side>.hd::after{transform:none!important}
+.quieto .slide [data-step],.quieto .zoom-in,.quieto .cinta-fl,.quieto .fi p{transition:none!important}
+.quieto .flow2,.quieto .dots i{animation:none!important}
+.quieto [data-par]{transform:none!important}
+.quieto .e3d-lbl{transition:none!important}
+
+/* ═══════════════ COMPONENTES DEL PROYECTO (prefijo ug-) ═══════════════ */
+.ug-cvr{max-width:880px;bottom:96px}
+.ug-cvr .cvr-t{font-size:132px;line-height:.92}
+.ug-cvr .cvr-l{margin-top:28px;max-width:640px}
+.ug-firma{margin-top:30px;font-size:15.5px;line-height:1.7;color:rgba(var(--fg-rgb),.62)}
+.ug-firma b{font-weight:600;color:rgba(var(--fg-rgb),.92)}
+.ug-leyenda{position:absolute!important;right:var(--pad-x);bottom:40px;font-family:var(--mono);font-size:11px;letter-spacing:.06em;
+  color:rgba(var(--fg-rgb),.5);text-align:right;max-width:560px;z-index:3}
+.ug-linea{font-family:var(--mono);font-size:15px;letter-spacing:.12em;text-transform:uppercase;margin-top:46px;color:rgba(var(--fg-rgb),.8)}
+/* tríptico: tres columnas, una por decisión */
+.ug-tri{display:grid;grid-template-columns:repeat(3,1fr);gap:0 54px;align-items:start}
+.ug-tri>div{position:relative;padding-top:22px;border-top:1.5px solid rgba(var(--fg-rgb),.75)}
+.ug-tri>div[data-step]{opacity:.2;transform:none;transition:opacity .6s var(--ease)}
+.ug-tri>div[data-step].s-on{opacity:1}
+.ug-tri .fn{display:block;font-size:46px;margin-bottom:10px}
+.ug-tri h3{font-size:36px}
+.ug-tri .q{font-size:18.5px;line-height:1.4;margin-top:8px;color:rgba(var(--fg-rgb),.8);min-height:52px}
+.ug-mini{display:block;width:100%;height:auto;margin-top:16px;overflow:visible}
+.ug-mini text{font-family:var(--mono);font-size:11px;fill:rgba(var(--fg-rgb),.62)}
+.ug-cap{font-family:var(--mono);font-size:11px;letter-spacing:.04em;color:rgba(var(--fg-rgb),.6);margin-top:8px;line-height:1.5}
+.ug-tri .e{font-size:16.5px;line-height:1.45;margin-top:14px;padding-top:12px;border-top:1px solid rgba(var(--fg-rgb),.16)}
+.ug-pie{margin-top:30px;font-size:17px;display:flex;align-items:baseline;gap:28px;flex-wrap:wrap}
+.ug-pie b{font-weight:600}
+.ug-fu{font-family:var(--mono);font-size:10.5px;letter-spacing:.02em;color:rgba(var(--fg-rgb),.5);margin-left:auto}
+/* mosaico de datos */
+.ug-mz .n.ug-n{font-size:150px}
+.ug-mz .n small,.ug-mz .n.md small{font-size:.42em;letter-spacing:0;margin-left:6px}
+.ug-spark{display:block;width:100%;height:96px;margin-top:22px}
+.ug-26{display:flex;align-items:flex-end;gap:22px;margin-top:auto}
+.ug-pts{display:grid;grid-template-columns:repeat(9,18px);gap:7px;padding-bottom:10px}
+.ug-pts i{width:18px;height:18px;border-radius:50%;border:1.5px solid rgba(var(--fg-rgb),.4)}
+.ug-pts i.h{background:var(--ink);border-color:var(--ink)}
+.ug-pts i.r{background:rgba(var(--fg-rgb),.35);border-color:transparent}
+.ug-ley{display:flex;gap:18px;margin-top:14px;font-family:var(--mono);font-size:12px;color:rgba(var(--fg-rgb),.7)}
+.ug-ley i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;border:1.5px solid rgba(var(--fg-rgb),.4)}
+.ug-ley i.h{background:var(--ink);border-color:var(--ink)} .ug-ley i.r{background:rgba(var(--fg-rgb),.35);border-color:transparent}
+.ug-big{font-family:var(--serif);font-size:64px;line-height:.95;margin-top:auto}
+.ug-mz .n.ug-causa{font-size:78px}
+.ug-serie text.halo{paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoin:round}
+.ug-nota{font-family:var(--mono);font-size:11px;color:rgba(var(--fg-rgb),.55);margin-top:10px}
+.ug-fuente{margin-top:14px}
+/* serie de 10 años */
+.ug-fig6{display:flex;gap:40px;align-items:flex-end;width:100%}
+.ug-ley6{display:flex;gap:22px;align-items:center;margin-top:6px;font-family:var(--mono);font-size:11.5px;color:rgba(var(--fg-rgb),.7)}
+.ug-ley6 i{display:inline-block;width:16px;height:10px;margin-right:7px;vertical-align:middle}
+.ug-ley6 i.l{height:2px;background:currentColor}
+.ug-ley6 i.a{background:var(--acc);opacity:.55}
+.ug-ley6 i.c{width:10px;border-radius:50%;border:1.6px solid currentColor}
+.ug-ley6 span{white-space:nowrap}
+.ug-ley6 .ug-fu{margin-left:auto;white-space:normal;max-width:430px;text-align:right}
+.ug-fig6-g{flex:0 0 1040px;width:1040px}
+.ug-serie{display:block;width:1040px;height:450px;overflow:visible}
+.ug-serie text{font-family:var(--mono);font-size:11.5px;fill:rgba(var(--fg-rgb),.6)}
+.ug-fig6 .recuadro{flex:1;margin-bottom:30px}
+.ug-chica{font-family:var(--mono)!important;font-size:11.5px!important;line-height:1.5!important;color:rgba(var(--fg-rgb),.6)}
+.tit-bottom .ug-fuente{margin-top:8px}
+/* barras A y B a escala de tiempo */
+.ug-ab{display:flex;flex-direction:column;gap:26px}
+#ugAB{width:1384px;height:250px;overflow:visible}
+#ugAB text{font-family:var(--mono);font-size:12px;fill:rgba(var(--fg-rgb),.65)}
+#ugAB .t-m{font-family:var(--serif);font-size:30px;fill:rgb(var(--fg-rgb))}
+#ugAB .t-b{font-family:var(--sans);font-size:15px;fill:var(--paper)}
+#ugAB .t-a{font-family:var(--sans);font-size:15px;fill:var(--on-acc)}
+.ug-gru{display:flex;gap:44px;align-items:center}
+#ugGRU{flex:0 0 820px;height:150px;overflow:visible}
+#ugGRU text{font-family:var(--mono);font-size:12px;fill:rgba(var(--fg-rgb),.7)}
+#ugGRU .t-g{font-family:var(--serif);font-size:26px;fill:var(--paper)}
+.ug-gru .recuadro{flex:1}
+.ug-gru .recuadro p{font-size:22px}
+/* comparador con gráficos */
+.ug-cmprow{display:flex;gap:34px;align-items:stretch}
+.cmp.ug-cmp{width:1000px;height:420px;margin:0;flex:0 0 1000px}
+.ug-cmp .cmp-a,.ug-cmp .cmp-b{padding:20px 0 0}
+.ug-cmp .k{padding:0 26px}
+.ug-cmpsv{position:absolute;left:0;right:0;bottom:0;width:100%;height:360px}
+.ug-cmpr{flex:1;display:flex;flex-direction:column}
+.tit-side .pendrow{gap:36px}
+.tit-side .pendrow .recuadro{flex:0 0 320px}
+.ug-par{display:grid;grid-template-columns:1fr auto auto auto;gap:10px;align-items:baseline;padding:14px 0;border-top:1px solid rgba(var(--fg-rgb),.16);margin-top:12px}
+.ug-par span{font-size:15px;color:rgba(var(--fg-rgb),.72)}
+.ug-par b{font-family:var(--serif);font-weight:400;font-size:34px;line-height:1}
+.ug-par .ug-ba{color:var(--mid);font-size:26px}
+.ug-par .ug-gr{color:var(--hl);font-size:44px}
+.ug-par i{font-style:normal;color:rgba(var(--fg-rgb),.5)}
+.ug-mes{position:absolute;left:0;right:0;bottom:2px;height:16px;font-family:var(--mono);font-size:11px;color:rgba(var(--fg-rgb),.6)}
+.ug-mes span{position:absolute;padding-left:4px}
+.ug-pend{font-family:var(--mono)!important;font-size:12.5px!important;line-height:1.5!important;color:var(--hl)!important;margin-top:auto!important;padding-top:16px}
+@media print{ .cmp.ug-cmp{height:auto} .ug-cmp .cmp-a,.ug-cmp .cmp-b{position:relative;height:420px} }
+/* lámina 9: qué mira la GRU · barras pareadas (paso 1), ventana de 112 días (paso 2), compuerta z (paso 3) */
+.ug-mira{display:flex;flex-direction:column;gap:20px}
+.ug-mira [data-step]{opacity:.14;transform:none;transition:opacity .6s var(--ease)}
+.ug-mira [data-step].s-on{opacity:1}
+.ug-mira-k{display:flex;align-items:baseline;justify-content:space-between;gap:20px;margin-bottom:8px}
+.ug-mira .k{color:var(--hl)}
+.ug-mira-ley{font-family:var(--mono);font-size:11.5px;color:rgba(var(--fg-rgb),.72);display:flex;align-items:center;white-space:nowrap}
+.ug-mira-ley i{display:inline-block;width:16px;height:10px;margin:0 7px 0 16px}
+.ug-mira-ley i.t{background:rgba(var(--fg-rgb),.3)} .ug-mira-ley i.p{background:var(--hl)}
+#ugImp{display:block;width:912px;height:282px;overflow:visible}
+#ugImp text{font-family:var(--mono);font-size:13.5px;fill:rgba(var(--fg-rgb),.7)}
+#ugImp .nm{font-family:var(--sans);font-size:17.5px;fill:rgb(var(--fg-rgb))}
+#ugImp .hi{fill:var(--hl);font-weight:600}
+.ug-mira-fila{display:flex;gap:30px;align-items:stretch}
+.ug-mira-vent{flex:1;min-width:0;border-top:1px solid rgba(var(--fg-rgb),.22);padding-top:14px}
+#ugVent{display:block;width:100%;height:auto;overflow:visible;margin-top:12px}
+#ugVent text{font-family:var(--mono);font-size:12px;fill:rgba(var(--fg-rgb),.62)}
+#ugVent .v{font-size:17px;fill:rgb(var(--fg-rgb))}
+#ugVent .hi{fill:var(--hl);font-weight:600}
+#ugVent .rot{font-size:11px}
+.ug-mira-z{flex:0 0 384px;display:flex;flex-direction:column;padding:16px 22px 18px}
+.ug-mira-z>p:first-of-type{font-size:21px;margin-top:8px}
+.ug-mira-tr{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid rgba(var(--fg-rgb),.16)}
+.ug-mira-tr span{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:rgba(var(--fg-rgb),.6)}
+.ug-mira-tr b{display:block;font-family:var(--serif);font-weight:400;font-size:40px;line-height:1.05;margin-top:2px}
+.ug-mira-z .ug-chica{margin-top:10px!important}
+.ug-mira-z .ug-lect{color:var(--hl)}
+.ug-mira-z>p:first-of-type,.ug-mira-z .ug-lect{text-wrap:balance}
+.ug-lect{font-family:var(--serif)!important;font-size:24px!important;line-height:1.15!important;color:var(--hl);margin-top:auto!important;padding-top:12px;border-top:1px solid rgba(var(--fg-rgb),.16)}
+/* lámina 10: pendiente propia, a tamaño real */
+.ug-p9{display:flex;gap:46px;align-items:center}
+#ugP9{flex:0 0 980px;width:980px;height:470px;overflow:visible}
+#ugP9 text{font-family:var(--sans);font-size:21px;fill:rgba(var(--fg-rgb),.72)}
+#ugP9 .v{font-family:var(--mono);font-size:19px}
+#ugP9 .ax{font-family:var(--mono);font-size:13px;letter-spacing:.14em;text-transform:uppercase;fill:rgba(var(--fg-rgb),.6)}
+#ugP9 .sub{font-family:var(--mono);font-size:12px;letter-spacing:.04em;fill:rgba(var(--fg-rgb),.5)}
+#ugP9 .esc{font-family:var(--mono);font-size:12px;fill:rgba(var(--fg-rgb),.42)}
+#ugP9 .hi text{fill:var(--hl);font-weight:600}
+#ugP9 .hi .v{font-weight:400}
+.ug-p9 .recuadro{flex:1}
+.ug-p9 .recuadro p{font-size:24px}
+/* arquitectura: 5 capas + usuario; paso 0 = todo visible, cada paso enfoca una parte */
+.ug-arq{display:flex;flex-direction:column;gap:34px}
+.ug-capas{display:flex;align-items:stretch;gap:10px}
+.ug-capa{flex:1;border-top:3px solid rgb(var(--fg-rgb));background:rgba(var(--fg-rgb),.05);padding:18px 18px 20px;min-width:0}
+.ug-capa .k{font-size:11px;margin-bottom:8px}
+.ug-capa h3{font-size:31px;margin-bottom:12px}
+.ug-capa ul{list-style:none;font-size:15px;line-height:1.4;color:rgba(var(--fg-rgb),.78)}
+.ug-capa li{padding:6px 0;border-top:1px solid rgba(var(--fg-rgb),.12)}
+.ug-capa.ug-usu{flex:.72;background:var(--acc);color:var(--on-acc);border-top-color:var(--acc);--fg-rgb:var(--on-acc-rgb);--hl:var(--on-acc)}
+.ug-fl{align-self:center;font-style:normal;font-size:22px;color:rgba(var(--fg-rgb),.45)}
+.ug-capas [data-step]{opacity:1;transform:none;transition:opacity .5s var(--ease)}
+.slide:not([data-at="0"]) .ug-capas [data-step]:not(.s-now){opacity:.28}
+.ug-mant{display:flex;align-items:center;gap:26px;border-top:1px solid rgba(var(--fg-rgb),.2);border-bottom:1px solid rgba(var(--fg-rgb),.2);padding:16px 0}
+.ug-mant .k{flex:0 0 190px;font-size:11.5px;line-height:1.5}
+.ug-mant ol{display:flex;gap:0;list-style:none;counter-reset:m;flex:1}
+.ug-mant li{counter-increment:m;flex:1;font-size:15px;line-height:1.35;padding:0 14px;border-left:1px solid rgba(var(--fg-rgb),.16)}
+.ug-mant li::before{content:counter(m);display:block;font-family:var(--serif);font-style:italic;font-size:30px;line-height:1;color:var(--hl);margin-bottom:4px}
+.ug-mant b{font-weight:600}
+/* demo: montaje 2 × 2 de capturas reales */
+.ug-mont{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;width:100%;height:100%;gap:2px;background:rgba(var(--fg-rgb),.2)}
+.ug-mont img{width:100%;height:100%;object-fit:cover;object-position:left top;display:block}
+/* riesgos */
+.ug-ted{width:100%}
+.ug-ted td{font-size:17px}
+.ug-ted td.nm{font-size:30px}
+.ug-ted th:nth-child(2),.ug-ted td:nth-child(2){width:44%}
+/* cierre */
+.ug-cierre-hd{position:relative;z-index:2}
+.ug-cierre{display:grid;grid-template-columns:1fr 1fr;gap:56px;position:relative;z-index:2;max-width:1060px}
+.ug-prox span{font-size:20px}
+.ug-refl>div{padding:16px 0;border-top:1px solid rgba(var(--fg-rgb),.22)}
+.ug-refl .k{font-family:var(--mono);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--hl)}
+.ug-refl p{font-family:var(--serif);font-size:28px;line-height:1.15;margin-top:6px;color:rgba(var(--fg-rgb),.92)}
+.ug-prox{margin-top:0!important}
+.ug-nombres{position:relative;z-index:2;margin-top:34px;font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:rgba(var(--fg-rgb),.6)}
+/* anexos */
+.ug-anx td{font-size:16px;padding:12px 14px}
+.ug-anx td.nm{font-size:25px}
+.ug-anx th:nth-child(2),.ug-anx td:nth-child(2){width:auto}
+.ug-num td.num{font-size:17px}
+.ug-dec td:nth-child(2){font-family:var(--mono);font-size:14px;white-space:nowrap}
+.ug-def{display:flex;flex-wrap:wrap;gap:8px 10px;margin-top:22px;align-items:center}
+.ug-def .k{font-family:var(--mono);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--hl);margin-right:6px}
+.ug-def span:not(.k){font-size:14.5px;padding:6px 12px;border:1px solid rgba(var(--fg-rgb),.25)}
+.ug-fp{display:flex;gap:40px;align-items:flex-start}
+.ug-fp img{flex:0 0 auto;height:560px;width:auto;border:1px solid rgba(var(--fg-rgb),.15);background:#fff}
+.ug-fp-der{flex:1;min-width:0;display:flex;flex-direction:column;gap:26px}
+.ug-fp .recuadro{flex:none;padding:18px 26px 18px}
+.ug-fp .recuadro .ug-chica{margin-top:14px}
+.ug-fp-kv{display:grid;grid-template-columns:1fr 1fr;column-gap:34px;margin-top:12px}
+.ug-fp-kv .kv{padding:9px 0}
+.ug-fp-apr .k{color:var(--hl);margin-bottom:6px}
+.ug-fp-fila{display:grid;grid-template-columns:120px 1fr;gap:18px;align-items:baseline;padding:10px 0;border-top:1px solid rgba(var(--fg-rgb),.16)}
+.ug-fp-fila span{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:rgba(var(--fg-rgb),.6)}
+.ug-fp-fila p{font-family:var(--serif);font-size:20px;line-height:1.2;text-wrap:pretty}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+
+<!-- ═══════════ 1 · PORTADA · la red de los 26 centros, como el mapa del dashboard ═══════════
+     Motivo «red»: un punto por urgencia en su lat/long real (dashboard/datos/establecimientos.csv),
+     tamaño = pacientes esperados en 7 días (pronóstico vigente, modelo B), borde según el tipo,
+     línea a su hospital de referencia (supuesto por Servicio de Salud y comuna). El Hospital Regional va en acento. -->
+<section class="slide cvr" data-act="El problema" data-title="Portada">
+  <canvas class="motivo" data-fx="1240" data-fy="448" data-alto="700" aria-hidden="true"></canvas>
+  <div class="mast"><span data-a="fade">N.º 2 · Presentación final · BI-ML 2026-1</span><i data-a="rule" style="--d:.2s"></i><span data-a="fade" style="--d:.5s">03 · 12 · 2026</span></div>
+  <div class="cvr-tx ug-cvr" data-par style="--par:6px">
+    <h1 class="tit cvr-t" data-split style="--d:.3s">Urgencias del Gran Concepción, <em>14 días</em> antes</h1>
+    <p class="cvr-l" data-a="fade" style="--d:1.1s">Dashboard para apoyar la toma de decisiones de la red de urgencias del Gran Concepción.</p>
+    <div class="ug-firma" data-a="fade" style="--d:1.4s"><b>Cristian Cárdenas · Josefa Giusti</b><br>Prof. Juan Carlos Caro · Sebastián Rodríguez<br>Ingeniería Industrial · Universidad de Concepción</div>
+  </div>
+  <div class="ug-leyenda" data-a="fade" style="--d:1.8s">Un punto por urgencia, en su ubicación real · tamaño: pacientes esperados en 7 días · línea: su hospital de referencia</div>
+</section>
+
+<!-- ═══════════ 2 · LA PREGUNTA · fondo acento, centrada ═══════════
+     Cifras: exportar_datos.py (26 centros, 7 comunas; 3.285 atenciones al día, media 01-01-2023 a 05-07-2026, causa 1) -->
+<section class="slide accent tit-center" data-act="El problema" data-title="La pregunta">
+  <div class="ante" data-a="fade">La pregunta</div>
+  <h1 class="tit xl" data-split style="--d:.15s;max-width:1240px">¿Cuántos pacientes llegarán a cada urgencia en los <em>próximos</em> 14&nbsp;días?</h1>
+  <div class="ug-linea" data-a="fade" style="--d:1.3s">26 urgencias · 7 comunas · unas 3.300 atenciones al día en la red</div>
+</section>
+
+<!-- ═══════════ 3 · TRES DECISIONES · tríptico con minigráficos (un paso por columna) ═══════════
+     Datos: dashboard/datos (pronosticos.parquet modelo B, oms_lineas.parquet red total, calendario_semanas.csv) vía exportar_datos.py -->
+<section class="slide" data-act="El problema" data-title="Tres decisiones">
+  <div class="hd"><div class="ante" data-a="fade">Para quién y para qué</div>
+    <h1 class="tit" data-split>Tres decisiones, un <em>tablero</em></h1></div>
+  <div class="grow"><div class="ug-tri">
+    <div data-step="1"><span class="fn">01</span>
+      <h3>Reforzar turnos</h3><p class="q">¿Cuántos pacientes vienen en los próximos 14 días?</p>
+      <svg class="ug-mini" id="ugTri1" viewBox="0 0 400 170" role="img" aria-label="Hospital Regional: atenciones reales de las últimas 6 semanas y pronóstico de 14 días con su banda"></svg>
+      <div class="ug-cap">Hospital Regional: 6 semanas reales y 14 días de pronóstico, con banda P10–P90</div>
+      <p class="e">Pronóstico diario por centro, con el respiratorio de 0–4 años y de 65+.</p></div>
+    <div data-step="2"><span class="fn">02</span>
+      <h3>Activar el plan de la red</h3><p class="q">¿La red se sale de lo normal esta semana?</p>
+      <svg class="ug-mini" id="ugTri2" viewBox="0 0 400 170" role="img" aria-label="Semáforo de la alerta OMS de la red en 79 semanas de 2025 a junio de 2026"></svg>
+      <div class="ug-cap">Semáforo de la red, semana a semana, 2025 – jun 2026</div>
+      <p class="e">Alerta semanal con los umbrales OMS, el método del MINSAL.</p></div>
+    <div data-step="3"><span class="fn">03</span>
+      <h3>Vacaciones y capacitación</h3><p class="q">¿Qué semanas del año son tranquilas?</p>
+      <svg class="ug-mini" id="ugTri3" viewBox="0 0 400 170" role="img" aria-label="Las 52 semanas del año según su demanda típica: de riesgo, normales y tranquilas"></svg>
+      <div class="ug-cap">Las 52 semanas del año: en violeta las de riesgo</div>
+      <p class="e">Calendario de semanas tranquilas y de riesgo.</p></div>
+  </div>
+  <div class="ug-pie" data-a="fade" style="--d:.6s"><span><b>Usuario:</b> la jefatura de urgencia de cada centro.</span><span class="ug-fu">Fuente: DEIS/MINSAL, Atenciones de Urgencia 2017–2026 (datos.gob.cl); pronóstico GRU final (modelo B) y alerta OMS del tablero. Elaboración propia.</span></div></div>
+</section>
+
+<!-- ═══════════ 4 · PORTADILLA DEL ACTO II · numeral + sumario (los llena JS) ═══════════ -->
+<section class="slide deep divider" data-act="Datos y modelo" data-title="Datos y modelo">
+  <canvas class="motivo" data-fx="905" data-fy="432" data-alto="720" style="opacity:.32" aria-hidden="true"></canvas>
+  <div class="pd-num" data-par style="--par:14px" data-actnum data-a="maskup" aria-hidden="true"></div>
+  <div class="pd-tx"><div class="ante" data-a="fade">Segundo acto</div>
+    <h1 class="tit xl" data-split style="--d:.2s">De los datos al <em>pronóstico</em></h1></div>
+  <ol class="pd-sum" data-sumario data-stagger="rise .7 .09"></ol>
+</section>
+
+<!-- ═══════════ 5 · DIEZ AÑOS, TRES MILLONES DE FILAS · mosaico editorial ═══════════
+     Cifras de exportar_datos.py → DATOS.mosaico: filas del repo (urgencias_gc_diario_2017_2026.parquet), filas del país
+     (perfil_archivos_2017_2026.csv, también n_causas 27–41), tipos (establecimientos), pandemia (comun.senal_regimen), feriados (tablad7) -->
+<section class="slide" data-act="Datos y modelo" data-title="Diez años">
+  <div class="hd"><div class="ante" data-a="fade">DEIS · Atenciones de Urgencia 2017–2026</div>
+    <h1 class="tit" data-split>Diez años, tres millones de <em>filas</em></h1></div>
+  <div class="grow"><div class="mosaico ug-mz" data-stagger="rise .35 .1">
+    <div class="mz ink" style="grid-column:span 5;grid-row:span 2"><div class="k">Filas en el repositorio</div>
+      <div class="n ug-n">3,14<small> M</small></div>
+      <svg class="ug-spark" id="ugSpark" viewBox="0 0 500 120" preserveAspectRatio="none" role="img" aria-label="Atenciones semanales de la red, 2017 a 2026"></svg>
+      <div class="t">De 71,8 millones de filas del país: 10 archivos anuales del DEIS, en 3 formatos distintos. Una fila = un centro, un día y una causa.</div></div>
+    <div class="mz" style="grid-column:span 4"><div class="k">Centros de urgencia</div>
+      <div class="ug-26"><span class="n md">26</span><span class="ug-pts" id="ugPts"></span></div>
+      <div class="ug-ley"><span><i class="h"></i>4 hospitales</span><span><i class="r"></i>10 SAR</span><span><i class="p"></i>12 SAPU</span></div></div>
+    <div class="mz acc" style="grid-column:span 3"><div class="k">Pandemia</div>
+      <div class="ug-big">Se queda</div>
+      <div class="t">Sin variable 0/1: una señal de régimen la detecta sola, 652 días del 24-03-2020 al 04-01-2022.</div></div>
+    <div class="mz" style="grid-column:span 4"><div class="k">Feriados · el único dato externo</div>
+      <div class="kv"><span>1 de enero</span><b>88</b></div>
+      <div class="kv"><span>18 de septiembre</span><b>88</b></div>
+      <div class="kv"><span>1 de mayo</span><b>108</b></div>
+      <div class="ug-nota">Índice del día; 100 = un día normal (Tabla D7)</div></div>
+    <div class="mz" style="grid-column:span 3"><div class="k">Qué se pronostica</div>
+      <div class="n md ug-causa">Causa 1</div>
+      <div class="t">El total de atenciones. Las 27 a 41 causas del DEIS mezclan totales y subtotales: sumarlas cuenta doble.</div></div>
+  </div>
+  <div class="cap ug-fuente" data-a="fade" style="--d:1s">Fuente: DEIS/MINSAL, Atenciones de Urgencia 2017–2026 (datos.gob.cl); feriados: calendario de Chile (paquete holidays). Elaboración propia.</div></div>
+</section>
+
+<!-- ═══════════ 6 · DOS PEAKS AL AÑO · tit-bottom, la figura manda ═══════════
+     Serie: DATOS.mosaico.semanal (causa 1) y semanal_resp (causa 2), semanas completas lun–dom de la red, 02-01-2017 a 05-07-2026.
+     Pandemia: señal de régimen (24-03-2020 a 04-01-2022). Cuota y aporte a la varianza: 182 semanas de 2023 a jun-2026. -->
+<section class="slide tit-bottom" data-act="Datos y modelo" data-title="Dos peaks">
+  <div class="hd"><div class="ante" data-a="fade">Atenciones semanales de la red · 2017 – jul 2026</div>
+    <h1 class="tit" data-split>Dos <em>peaks</em> al año, excepto en la pandemia</h1></div>
+  <div class="grow"><div class="ug-fig6">
+    <div class="ug-fig6-g" data-a="fade" style="--d:.2s">
+      <svg class="ug-serie" id="ugSerie" viewBox="0 0 1040 450" role="img" aria-label="Atenciones semanales de la red de 2017 a julio de 2026, con las respiratorias en violeta; dos peaks por año y una caída en la pandemia"></svg>
+      <div class="ug-ley6"><span><i class="l"></i>total</span><span><i class="a"></i>respiratorio</span><span><i class="c"></i>peak de otoño y de primavera</span>
+        <span class="ug-fu">Fuente: DEIS/MINSAL, Atenciones de Urgencia 2017–2026 (datos.gob.cl), causas 1 y 2, 26 centros. Elaboración propia.</span></div>
+    </div>
+    <div class="recuadro" data-a="rise" style="--d:.9s"><div class="k">De dónde salen</div>
+      <p>Lo respiratorio es el 29&nbsp;% de las atenciones, pero aporta el 80&nbsp;% de lo que sube y baja la red cada semana.</p>
+      <p class="ug-chica">Semanas completas de 2023 a junio de 2026 (182). Aporte = covarianza con el total ÷ varianza del total.</p></div>
+  </div></div>
+</section>
+
+<!-- ═══════════ 7 · APRENDE HASTA 2024, SE PRUEBA DESPUÉS · barras A y B a escala de tiempo ═══════════
+     Fechas: comun.cortes() (A hasta 31-12-2024, valida 01-01-2025 → 05-07-2026; B hasta 05-07-2026; test 06-07 → 27-09-2026).
+     GRU: Repo GH/resultados/modelos/gru_parametros.json (128 × 2 capas, decodificador GRU, ventana 112, Huber, 28 ensayos de Optuna). -->
+<section class="slide" data-act="Datos y modelo" data-title="Validación">
+  <div class="hd"><div class="ante" data-a="fade">Dos modelos, mismas fechas para todos los métodos</div>
+    <h1 class="tit" data-split>Aprende hasta 2024, se <em>prueba</em> después</h1></div>
+  <div class="grow"><div class="ug-ab">
+    <svg id="ugAB" viewBox="0 0 1384 250" role="img" aria-label="Modelo A aprende de 2017 a 2024 y se valida en 2025 y hasta julio de 2026; modelo B aprende hasta julio de 2026 y se prueba de julio a septiembre de 2026" data-a="fade" style="--d:.3s"></svg>
+    <div class="ug-gru" data-a="rise" style="--d:.8s">
+      <svg id="ugGRU" viewBox="0 0 820 150" role="img" aria-label="La red mira 112 días de cada centro y entrega los 14 días siguientes"></svg>
+      <div class="recuadro"><div class="k">Cómo pronostica</div>
+        <p>Mira los últimos 112 días de cada centro, más el calendario, los feriados y la señal de régimen, y entrega los 14 días siguientes de una vez.</p>
+        <p class="ug-chica">GRU 128 × 2 capas, decodificador GRU · pérdida Huber · 5 semillas promediadas · ajustes elegidos con Optuna (28 pruebas). B usa 10 épocas fijas, la mediana de las mejores de A.</p></div>
+    </div>
+  </div></div>
+</section>
+
+<!-- ═══════════ 8 · LÁMINA FIRMA · comparador: baseline vs GRU sobre lo real (validación, modelo A) ═══════════
+     Curva: suma de los 26 centros, pronóstico hecho 7 días antes (h = 7), 07-01-2025 → 05-07-2026 (predicciones_capa1.parquet).
+     Peaks de la red: días sobre el P90 de días normales 01-05-2022 → 07-07-2024. Cifras grandes: WAPE por centro, h = 1…14 (errores_capa1.csv). -->
+<section class="slide" data-act="Datos y modelo" data-title="Los peaks">
+  <div class="hd"><div class="ante" data-a="fade">Validación · 2025 – jul 2026 · días que el modelo no vio</div>
+    <h1 class="tit" data-split>En los peaks, la GRU se <em>equivoca</em> menos</h1></div>
+  <div class="grow"><div class="ug-cmprow">
+    <div class="cmp ug-cmp" data-cmp data-a="fade" style="--d:.4s">
+      <div class="cmp-a"><div class="k">Baseline · mismo día de la semana</div><svg class="ug-cmpsv" id="ugCmpA" viewBox="0 0 1000 340" preserveAspectRatio="none"></svg></div>
+      <div class="cmp-b"><div class="k">GRU final</div><svg class="ug-cmpsv" id="ugCmpB" viewBox="0 0 1000 340" preserveAspectRatio="none"></svg></div>
+      <i class="cmp-h"></i>
+    </div>
+    <div class="recuadro ug-cmpr" data-a="rise" style="--d:1s"><div class="k">Error por centro</div>
+      <div class="ug-par"><span>Días peak</span><b class="ug-ba">12,4 %</b><i>→</i><b class="ug-gr">8,9 %</b></div>
+      <div class="ug-par"><span>Todos los días</span><b class="ug-ba">14,9 %</b><i>→</i><b class="ug-gr">10,8 %</b></div>
+      <p class="ug-lect">No copia un solo día: sigue todo el último mes, más el día de la semana y los feriados.</p></div>
+  </div>
+  <div class="cap ug-fuente">Curva: total diario de la red (media de 7 días) y pronóstico hecho 7 días antes (en la red, error 6,4 % → 5,0 %). Las cifras del recuadro son WAPE por centro, horizontes +1 a +14. Marcas sobre el eje: días peak de la red. Fuente: DEIS/MINSAL (datos.gob.cl); elaboración propia. <i>Arrastra la línea.</i></div></div>
+</section>
+
+<!-- ═══════════ 9 · QUÉ MIRA LA GRU · tit-side, 3 pasos: datos que usa → memoria (ventana de 112 días) → compuerta z ═══════════
+     Datos: notas/interpretacion_gru/salidas/ (importancia_permutacion.csv, importancia_bloques.csv, compuertas_resumen.csv,
+     compuertas_neuronas_tramo.csv de neuronas_tramo.py)
+     vía exportar_datos.py → DATOS.interpretacion. Modelo A reentrenado igual (diferencia 0,0000 % por fila), validación
+     01-01-2025 → 05-07-2026, 5 semillas, 10 repeticiones por grupo. Solo hechos: la interpretación la escribe el grupo. -->
+<section class="slide tit-side" data-act="Datos y modelo" data-title="Qué mira">
+  <div class="hd"><div class="ante" data-a="fade">Por dentro del modelo · validación 2025 – jul 2026</div>
+    <h1 class="tit" data-split>La GRU mira el último <em>mes</em></h1>
+    <p class="baja" data-a="fade" style="--d:.8s">Se desordena un dato a la vez: si el error sube mucho, la GRU depende de ese dato.</p></div>
+  <div class="grow"><div class="ug-mira">
+    <div class="ug-mira-imp" data-step="1">
+      <div class="ug-mira-k"><span class="k">Cuánto sube el error al desordenar cada dato, en puntos</span>
+        <span class="ug-mira-ley"><i class="t"></i>todos los días<i class="p"></i>días peak</span></div>
+      <svg id="ugImp" viewBox="0 0 912 282" role="img" aria-label="Aumento del error al desordenar cada dato: atenciones recientes y día de la semana suben más de 4 puntos; estación del año, feriados, señal de régimen y año pasado, entre 0,4 y 2,1"></svg>
+      <div class="ug-chica" id="ugImpNota"></div></div>
+    <div class="ug-mira-fila">
+      <div class="ug-mira-vent" data-step="2"><span class="k">Cuánto pasado usa, de los 112 días que ve</span>
+        <svg id="ugVent" viewBox="0 0 500 150" role="img" aria-label="Al desordenar los últimos 28 días el error sube 5,2 puntos; los 84 días anteriores, 0,4 o menos"></svg></div>
+      <div class="recuadro ug-mira-z" data-step="3"><div class="k">La memoria, por dentro</div>
+        <p>En promedio, su memoria no cambia antes ni durante un peak.</p>
+        <div class="ug-mira-tr" id="ugZ"></div>
+        <p class="ug-chica" id="ugZNota"></p>
+        <p class="ug-lect">Algunas neuronas sí reaccionan, pero se compensan.</p></div>
+    </div>
+  </div>
+  <div class="cap ug-fuente">Importancia por permutación: cada dato se desordena entre centros y fechas, 10 veces; modelo A, validación 01-01-2025 → 05-07-2026, 5 semillas; WAPE por centro, horizontes +1 a +14. Compuerta z: semilla 42. Fuente: DEIS/MINSAL (datos.gob.cl); elaboración propia.</div></div>
+</section>
+
+<!-- ═══════════ 10 · DE LA VALIDACIÓN AL TEST · gráfico de pendiente ═══════════
+     WAPE por centro, todos los días, h = 1…14: validación (errores_capa1.csv, modelo A) → test 06-07 → 27-09-2026 (salidas/test/errores_test.csv, modelo B, usado una vez el 03-12-2026) -->
+<section class="slide tit-bottom" data-act="Datos y modelo" data-title="Test">
+  <div class="hd"><div class="ante" data-a="fade">12 semanas guardadas hasta el final · usadas una sola vez</div>
+    <h1 class="tit" data-split>De la validación al <em>test</em></h1></div>
+  <div class="grow"><div class="ug-p9">
+    <svg id="ugP9" viewBox="0 0 980 470" role="img" aria-label="Error por centro de cada método en la validación y en el test: GRU 10,8 a 12,1 %, XGBoost 11,7 a 13,2 %, mismo día de la semana 14,9 a 15,9 %, t−364 16,8 a 16,1 %"></svg>
+    <div class="recuadro" data-a="rise" style="--d:1.2s"><div class="k">En simple</div>
+      <p>En 12 semanas nuevas, la GRU se equivocó 12,1&nbsp;%: 1,2 puntos más que en la validación, y sigue siendo la de menor error.</p>
+      <div class="ug-par"><span>Días peak</span><b class="ug-ba">13,5&nbsp;%</b><i>→</i><b class="ug-gr">10,3&nbsp;%</b></div>
+      <div class="ug-par"><span>Red sumada</span><b class="ug-ba">9,7&nbsp;%</b><i>→</i><b class="ug-gr">6,9&nbsp;%</b></div>
+      <p class="ug-chica">Mismo día de la semana → GRU, en el test.</p></div>
+  </div>
+  <div class="cap ug-fuente">WAPE por centro y día, horizontes +1 a +14. Validación: modelo A, 01-01-2025 → 05-07-2026. Test: modelo B, 06-07 → 27-09-2026 (99,7 % de los centro-días con dato). Fuente: DEIS/MINSAL (datos.gob.cl); elaboración propia.</div></div>
+</section>
+
+<!-- ═══════════ 11 · PORTADILLA DEL ACTO III ═══════════ -->
+<section class="slide deep divider" data-act="El tablero" data-title="El tablero">
+  <canvas class="motivo" data-fx="905" data-fy="432" data-alto="720" style="opacity:.32" aria-hidden="true"></canvas>
+  <div class="pd-num" data-par style="--par:14px" data-actnum data-a="maskup" aria-hidden="true"></div>
+  <div class="pd-tx"><div class="ante" data-a="fade">Tercer acto</div>
+    <h1 class="tit xl" data-split style="--d:.2s">El <em>tablero</em></h1></div>
+  <ol class="pd-sum" data-sumario data-stagger="rise .7 .09"></ol>
+</section>
+
+<!-- ═══════════ 12 · ARQUITECTURA BI · 5 capas, una por paso ═══════════
+     Lo que existe en el repo: ETL_2017_2026.ipynb → data/processed (parquet versionado) → tablero/ (comun.py, gru.py,
+     modal_gru.py, capa1/2/4) → dashboard/ (Streamlit). Tiempos: ETL ~3 min (README 0.7.0); B en Modal ~5 min
+     (test del 03-12: 5 semillas en paralelo, ~40 s cada una); capas ~4 min (README del tablero). -->
+<section class="slide" data-act="El tablero" data-title="Arquitectura">
+  <div class="hd"><div class="ante" data-a="fade">Arquitectura BI · todo en el repositorio</div>
+    <h1 class="tit" data-split>Del DEIS a la <em>jefatura</em></h1></div>
+  <div class="grow"><div class="ug-arq">
+    <div class="ug-capas">
+      <div class="ug-capa" data-step="1"><div class="k">01 · Fuentes</div><h3>DEIS</h3>
+        <ul><li>10 archivos anuales, 2017–2026 (datos.gob.cl)</li><li>Registro de establecimientos</li><li>Feriados de Chile</li></ul></div>
+      <i class="ug-fl">→</i>
+      <div class="ug-capa" data-step="1"><div class="k">02 · Integración</div><h3>ETL</h3>
+        <ul><li>Notebook en Python (pandas, pyodbc)</li><li>Filtra 7 comunas por código</li><li>Une códigos que cambiaron</li></ul></div>
+      <i class="ug-fl">→</i>
+      <div class="ug-capa" data-step="2"><div class="k">03 · Almacenamiento</div><h3>Parquet</h3>
+        <ul><li>3,14 M filas, 9,4 MB, en GitHub</li><li>Crudo fuera, con su SHA-256</li><li>Decisiones en el README</li></ul></div>
+      <i class="ug-fl">→</i>
+      <div class="ug-capa" data-step="3"><div class="k">04 · Analítica / ML</div><h3>GRU en Modal</h3>
+        <ul><li>Modelo A mide, modelo B pronostica</li><li>Pronóstico, alerta OMS y calendario</li><li>GPU L4 en la nube</li></ul></div>
+      <i class="ug-fl">→</i>
+      <div class="ug-capa" data-step="4"><div class="k">05 · Presentación</div><h3>Streamlit</h3>
+        <ul><li>Mapa (pydeck) y gráficos (Altair)</li><li>5 páginas</li><li>Corre en un PC</li></ul></div>
+      <i class="ug-fl">→</i>
+      <div class="ug-capa ug-usu" data-step="4"><div class="k">Usuario</div><h3>Jefatura</h3>
+        <ul><li>De cada urgencia</li></ul></div>
+    </div>
+    <div class="ug-mant" data-a="rise" style="--d:.6s"><span class="k">Para actualizar con datos nuevos</span>
+      <ol><li><b>Descargar</b> el año en curso</li><li><b>ETL</b> ~3 min</li><li><b>Reentrenar B</b> en Modal ~5 min, centavos de dólar</li><li><b>Capas</b> 1, 2 y 4 ~4 min</li><li><b>Dashboard</b> se refresca solo</li></ol></div>
+  </div></div>
+</section>
+
+<!-- ═══════════ 13 · EL TABLERO, EN VIVO · zoom a detalle sobre capturas reales (respaldo de la demo) ═══════════
+     Capturas del dashboard (notas/tablero_jefatura/dashboard, paleta Lila, corte vigente 05-07-2026), tomadas el 03-12-2026 con Edge headless. -->
+<section class="slide tit-bottom" data-act="El tablero" data-title="En vivo">
+  <div class="hd"><div class="ante" data-a="fade">Demo · después de este recorrido se abre el dashboard</div>
+    <h1 class="tit" data-split>El tablero, en <em>vivo</em></h1></div>
+  <div class="grow"><div class="zoomrow">
+    <div class="zoom ug-zoom" data-zoom="1,50,50;2,25,25;2,75,25;2,25,75;2,75,75" data-a="fade" style="--d:.3s">
+      <div class="zoom-in"><div class="ug-mont">
+        <img src="capturas/d1_red.jpg" alt="La red hoy: cifras de la red y mapa de los 26 centros">
+        <img src="capturas/d2_centro.jpg" alt="Un centro: pronóstico de 14 días con banda P10–P90">
+        <img src="capturas/d3_alerta.jpg" alt="Alerta de red: semáforo y gráfico de control con umbrales OMS">
+        <img src="capturas/d4_calendario.jpg" alt="Calendario del año: 52 semanas por grupo y ventanas">
+      </div></div></div>
+    <div class="zcaps foco">
+      <div class="fi" data-step="1"><span class="fn">1</span><div><h3>La red hoy</h3><p>Pacientes de los próximos 7 días y el mapa de los 26 centros.</p></div></div>
+      <div class="fi" data-step="2"><span class="fn">2</span><div><h3>Un centro</h3><p>Los 14 días con su banda P10–P90 y el mismo día del año anterior.</p></div></div>
+      <div class="fi" data-step="3"><span class="fn">3</span><div><h3>Alerta de red</h3><p>El semáforo OMS de la semana, para el total y el respiratorio de 0–4 años.</p></div></div>
+      <div class="fi" data-step="4"><span class="fn">4</span><div><h3>Calendario</h3><p>Las 52 semanas del año: cuáles son tranquilas y cuáles de riesgo.</p></div></div>
+    </div>
+  </div></div>
+</section>
+
+<!-- ═══════════ 14 · LO QUE PUEDE FALLAR · tabla editorial ═══════════
+     Fuentes: CLAUDE.md / README (códigos, saltos de nivel), tablero README (P2019…P2024: 16,4 · 35,8 · 14,2 · 15,4 · 12,5 · 12,1 %;
+     respiratorio por centro 32–44 %, azar 26–38 %, red 12,6–16,1 %). -->
+<section class="slide" data-act="El tablero" data-title="Riesgos">
+  <div class="hd"><div class="ante" data-a="fade">Riesgos de los datos y del modelo</div>
+    <h1 class="tit" data-split>Lo que puede <em>fallar</em></h1></div>
+  <div class="grow"><table class="ted ug-ted" data-a="fade" style="--d:.4s">
+    <tr><th>Riesgo</th><th>Qué pasaría</th><th>Qué hacemos</th></tr>
+    <tr class="hi"><td class="nm">Otra pandemia</td><td>El modelo de práctica de 2020 se equivocó 35,8&nbsp;%; en los otros años, entre 12 y 16&nbsp;%.</td><td>La señal de régimen reacciona en unas semanas, pero un quiebre así no se anticipa.</td></tr>
+    <tr><td class="nm">Saltos de nivel</td><td>SAR Chiguayante pasó de 4,7 a 7,8&nbsp;% de la red en 2024; San Pedro bajó de ~215 a ~125 al día en 2020.</td><td>El modelo parte del nivel de los últimos 28 días de cada centro.</td></tr>
+    <tr><td class="nm">Códigos que cambian</td><td>7 urgencias cambiaron de código entre 2017 y 2024 y abrieron 2 centros nuevos.</td><td>Se unen al código actual con el registro del DEIS.</td></tr>
+    <tr><td class="nm">Respiratorio por centro</td><td>Son 5 a 9 casos al día: el error es de 32–44&nbsp;% y solo el azar ya deja 26–38&nbsp;%.</td><td>Se lee sumado en la red, con 12–16&nbsp;% de error.</td></tr>
+    <tr><td class="nm">Privacidad</td><td>Riesgo bajo: datos públicos, agregados por día y centro, sin datos de pacientes.</td><td>—</td></tr>
+  </table>
+  <div class="cap ug-fuente">Fuente: DEIS/MINSAL (datos.gob.cl); errores del tablero (modelos de práctica 2019–2024 y validación 2025–jul 2026). Las deficiencias de la alerta OMS están en el anexo C. Elaboración propia.</div></div>
+</section>
+
+<!-- ═══════════ 15 · CIERRE · reflexión (la escribe el grupo) y lo que sigue ═══════════ -->
+<section class="slide deep" data-act="Cierre" data-title="Lo que sigue">
+  <canvas class="motivo" data-fx="1405" data-fy="470" data-alto="600" style="opacity:.5" aria-hidden="true"></canvas>
+  <div class="hd ug-cierre-hd"><div class="ante" data-a="fade">Reflexión final</div>
+    <h1 class="tit" data-split>Lo que <em>aprendimos</em>, y lo que sigue</h1></div>
+  <div class="grow"><div class="ug-cierre">
+    <div class="ug-refl" data-stagger="rise .4 .12">
+      <div><span class="k">Qué funcionó</span><p>La GRU le ganó a todos, incluso en 12 semanas que nunca vio.</p></div>
+      <div><span class="k">Qué cambiaríamos</span><p>Partir con datos diarios: empezamos por semana y hubo que rehacer la validación.</p></div>
+      <div><span class="k">Qué aprendimos</span><p>No basta con el error: hay que entender qué mira el modelo y dónde falla.</p></div>
+    </div>
+    <div class="prox ug-prox" data-stagger="rise .9 .12">
+      <div><b>Automatizar</b><span>Correr el ciclo de actualización cada semana, programado en Modal.</span></div>
+      <div><b>Alerta propia</b><span>Diaria, que vea caídas y se ajuste al nuevo nivel del respiratorio de 0–4 años.</span></div>
+      <div><b>Piloto</b><span>Probar el tablero con la jefatura de un centro real.</span></div>
+    </div>
+  </div>
+  <div class="ug-nombres" data-a="fade" style="--d:1.6s">Cristian Cárdenas · Josefa Giusti · BI-ML 2026-1 · Universidad de Concepción</div></div>
+</section>
+
+<!-- ═══════════════════════ ANEXOS ═══════════════════════ -->
+
+<!-- A · modelos entrenados. Fuentes: notas/tablero_jefatura/README.md, salidas/cortes.csv, salidas/gru/resumen.json, salidas/test/ -->
+<section class="slide" data-act="Anexos" data-title="A · Modelos">
+  <div class="hd"><div class="ante" data-a="fade">Anexo A · GRU final, 5 semillas por modelo, GPU L4 en Modal</div>
+    <h1 class="tit sm" data-split>Quince modelos, <em>cinco</em> semillas cada uno</h1></div>
+  <div class="grow"><table class="ted ug-ted ug-anx" data-a="fade" style="--d:.3s">
+    <tr><th>Modelo</th><th>Aprende hasta</th><th>Pronostica</th><th>Para qué</th><th class="num">Error por centro</th></tr>
+    <tr><td class="nm">V1</td><td>07-07-2024</td><td>jul – oct 2024</td><td>Comprobar que el código reproduce el notebook</td><td class="num">12,22 % (notebook 12,19 %)</td></tr>
+    <tr><td class="nm">P2019 … P2024</td><td>31-12 del año anterior</td><td>Cada año</td><td>Calibrar la alerta y la banda P10–P90</td><td class="num">16,4 · 35,8 · 14,2 · 15,4 · 12,5 · 12,1 %</td></tr>
+    <tr><td class="nm">A</td><td>31-12-2024</td><td>01-01-2025 → 05-07-2026</td><td>Medir el error (validación)</td><td class="num">10,84 %</td></tr>
+    <tr class="hi"><td class="nm">B</td><td>05-07-2026 · 10 épocas</td><td>Desde el 05-07-2026</td><td>El tablero; también el test</td><td class="num">test 12,05 %</td></tr>
+    <tr><td class="nm">Respiratorio</td><td>Igual que A y B</td><td>0–4, 65+ y «de riesgo»</td><td>Qué pacientes vienen</td><td class="num">red 14,4 · 16,1 · 12,6 %</td></tr>
+  </table>
+  <div class="cap ug-fuente">9 modelos del total (V1, 6 de práctica, A y B) y 6 respiratorios (A y B de 3 series), menos de 2 USD en total. Para el test se volvió a entrenar B igual (corte T, 5 × ~40 s) porque sus pesos no se guardan; su pronóstico del 05-07 coincide con el de B (diferencia máxima 0,025 %).</div></div>
+</section>
+
+<!-- B · XGBoost y ensamble. Fuentes: salidas/errores_capa1.csv (validación) y salidas/test/errores_test.csv (test) -->
+<section class="slide" data-act="Anexos" data-title="B · XGBoost">
+  <div class="hd"><div class="ante" data-a="fade">Anexo B · WAPE en %, horizontes +1 a +14</div>
+    <h1 class="tit sm" data-split>XGBoost y la <em>mezcla</em></h1></div>
+  <div class="grow"><table class="ted ug-ted ug-anx ug-num" data-a="fade" style="--d:.3s">
+    <tr><th>Método</th><th class="num">Validación · centros</th><th class="num">· peaks</th><th class="num">· red</th><th class="num">Test · centros</th><th class="num">· peaks</th><th class="num">· red</th></tr>
+    <tr class="hi"><td class="nm">GRU final</td><td class="num">10,84</td><td class="num">8,91</td><td class="num">5,05</td><td class="num">12,05</td><td class="num">10,25</td><td class="num">6,92</td></tr>
+    <tr><td class="nm">0,75 GRU + 0,25 XGBoost</td><td class="num">10,57</td><td class="num">9,34</td><td class="num">4,69</td><td class="num">11,84</td><td class="num">10,62</td><td class="num">6,71</td></tr>
+    <tr><td class="nm">XGBoost</td><td class="num">11,74</td><td class="num">12,35</td><td class="num">5,77</td><td class="num">13,17</td><td class="num">13,45</td><td class="num">8,51</td></tr>
+    <tr><td class="nm">Mismo día de la semana</td><td class="num">14,92</td><td class="num">12,43</td><td class="num">7,28</td><td class="num">15,93</td><td class="num">13,48</td><td class="num">9,73</td></tr>
+    <tr><td class="nm">t−364</td><td class="num">16,75</td><td class="num">15,12</td><td class="num">7,31</td><td class="num">16,15</td><td class="num">13,09</td><td class="num">7,97</td></tr>
+  </table>
+  <div class="cap ug-fuente">La mezcla tiene menos error en total y en la red, y más en los días peak. El tablero usa la GRU sola (decisión del grupo, 02-12-2026). Validación: modelo A, 2025 – jul 2026. Test: modelo B, 06-07 → 27-09-2026.</div></div>
+</section>
+
+<!-- C · alerta. Fuentes: notas/tablero_jefatura/README.md (versiones), salidas/oms/resultados_oms.md y deficiencias_oms.csv -->
+<section class="slide" data-act="Anexos" data-title="C · Alerta">
+  <div class="hd"><div class="ante" data-a="fade">Anexo C · 2025 – jul 2026, red de los 26 centros</div>
+    <h1 class="tit sm" data-split>La alerta: cuatro <em>versiones</em></h1></div>
+  <div class="grow"><table class="ted ug-ted ug-anx" data-a="fade" style="--d:.3s">
+    <tr><th>Versión</th><th>Regla</th><th>Qué marcó en 2025 – jul 2026</th></tr>
+    <tr><td class="nm">Error del pronóstico</td><td>El error sale de su rango en 6 centros por 2 días</td><td>0 días</td></tr>
+    <tr><td class="nm">Corredor (conteos)</td><td>Bajo o sobre los percentiles de 2017–2019, por centro</td><td>Total 1 día · respiratorio 1 día</td></tr>
+    <tr><td class="nm">Corredor (tasas)</td><td>Igual, frente al nivel anual de cada centro</td><td>Total 6 días (5 falsos) · respiratorio 59</td></tr>
+    <tr class="hi"><td class="nm">Umbrales OMS · elegida</td><td>Curva promedio + 1,645 DE, semanal (método MINSAL)</td><td>79 semanas: 2 rojo · 27 amarillo · 50 verde; respiratorio 0–4: 79 verde</td></tr>
+  </table>
+  <div class="ug-def" data-stagger="rise .5 .06"><span class="k">Deficiencias de la OMS</span>
+    <span>Rezago: mira semanas completas</span><span>Pocas temporadas limpias</span><span>Se alinea a un peak; aquí hay dos</span>
+    <span>No ve caídas</span><span>Saltos de nivel</span><span>No mira capacidad</span><span>Conteos sin denominador</span>
+    <span>Respiratorio 0–4: −45 % de 2019 a 2025, no alerta desde 2023</span></div></div>
+</section>
+
+<!-- D · respiratorio. Fuente: notas/tablero_jefatura/README.md (validación 2025–jul 2026) -->
+<section class="slide" data-act="Anexos" data-title="D · Respiratorio">
+  <div class="hd"><div class="ante" data-a="fade">Anexo D · WAPE en %, validación 2025 – jul 2026</div>
+    <h1 class="tit sm" data-split>Respiratorio: por centro o en la <em>red</em></h1></div>
+  <div class="grow"><table class="ted ug-ted ug-anx ug-num" data-a="fade" style="--d:.3s">
+    <tr><th>Serie</th><th class="num">Casos al día por centro</th><th class="num">Por centro</th><th class="num">Piso del azar</th><th class="num">Red sumada</th><th class="num">Baseline en la red</th></tr>
+    <tr><td class="nm">0–4 años</td><td class="num">~5</td><td class="num">40,45</td><td class="num">~33</td><td class="num">14,40</td><td class="num">22,08</td></tr>
+    <tr><td class="nm">65 años y más</td><td class="num">~4</td><td class="num">44,37</td><td class="num">~38</td><td class="num">16,08</td><td class="num">18,52</td></tr>
+    <tr class="hi"><td class="nm">«De riesgo» (0–4 y 65+)</td><td class="num">~9</td><td class="num">32,09</td><td class="num">~26</td><td class="num">12,59</td><td class="num">16,12</td></tr>
+  </table>
+  <div class="cap ug-fuente">Piso del azar: error que deja una serie de Poisson con la misma media (simulación). Misma GRU y mismos ajustes que el total, sin Optuna propio. Baseline: mismo día de la semana, sumado en la red.</div></div>
+</section>
+
+<!-- E · decisiones. Fuente: Repo GH/README.md, historial de versiones -->
+<section class="slide" data-act="Anexos" data-title="E · Decisiones">
+  <div class="hd"><div class="ante" data-a="fade">Anexo E · historial del README (una fila por decisión)</div>
+    <h1 class="tit sm" data-split>Las decisiones, en <em>orden</em></h1></div>
+  <div class="grow"><table class="ted ug-ted ug-anx ug-dec" data-a="fade" style="--d:.3s">
+    <tr><th>Versión</th><th>Fecha</th><th>Decisión</th></tr>
+    <tr><td class="nm">0.7.0</td><td>29-11</td><td>Se suman 2017–2022: 10 años y 3,14 M filas; 7 códigos se unen al actual</td></tr>
+    <tr><td class="nm">0.8.0</td><td>01-12</td><td>Pronóstico diario de +1 a +14 días (antes: 4 semanas); Prophet y GRU entran</td></tr>
+    <tr><td class="nm">0.8.1</td><td>01-12</td><td>La pandemia se queda en los datos, con una señal de régimen y sin variable 0/1</td></tr>
+    <tr><td class="nm">0.8.3</td><td>01-12</td><td>Feriados de Chile como único dato externo</td></tr>
+    <tr><td class="nm">0.9.0</td><td>01-12</td><td>GRU reforzada con Optuna; el calendario escolar no ayudó</td></tr>
+    <tr><td class="nm">0.10.0</td><td>02-12</td><td>Dashboard para la jefatura; alerta con umbrales OMS; GRU sola en el tablero</td></tr>
+    <tr class="hi"><td class="nm">0.11.0</td><td>03-12</td><td>Test usado una sola vez: GRU 12,05 % por centro</td></tr>
+  </table></div>
+</section>
+
+<!-- F · Prophet. Fuentes: Repo GH/resultados/figuras/figd7_prophet_componentes.png, tablad13 (año y tipo de centro),
+     tablad14 (feriados), tablad15 (6,2 % en la muestra) y tablad16 (ablación: «+ piezas de Prophet» 11,259 % vs base 11,068 %,
+     bloques 1–6, 2 semillas). Semana: panel 2 de la figura. Rango en la GRU: lámina 9 (permutación). -->
+
+<section class="slide" data-act="Anexos" data-title="F · Prophet">
+  <div class="hd"><div class="ante" data-a="fade">Anexo F · Prophet explicativo, ajustado sobre 2017 – jul 2026</div>
+    <h1 class="tit sm" data-split>Dónde caen los <em>peaks</em></h1></div>
+  <div class="grow"><div class="ug-fp">
+    <img src="figuras/figd7_prophet_componentes.png" alt="Figura D7: tendencia, semana, año, feriados y régimen según Prophet" data-a="fade" style="--d:.3s">
+    <div class="ug-fp-der">
+      <div class="recuadro" data-a="rise" style="--d:.7s"><div class="k">El año, sobre la tendencia</div>
+        <div class="ug-fp-kv">
+          <div class="kv"><span>Peak 22-mar</span><b>+7,0 %</b></div><div class="kv"><span>Valle 22-feb</span><b>−15,9 %</b></div>
+          <div class="kv"><span>Peak 28-may</span><b>+9,4 %</b></div><div class="kv"><span>Valle 26-jul</span><b>−8,4 %</b></div>
+          <div class="kv"><span>Peak 26-sep</span><b>+11,3 %</b></div></div>
+        <p class="ug-chica">Descriptivo: su error de 6,2 % es dentro de la muestra (2023–2026) y no se compara con la validación.</p></div>
+      <div class="ug-fp-apr" data-a="rise" style="--d:.9s"><div class="k">Lo que nos enseñó</div>
+        <div class="ug-fp-fila"><span>Semana</span><p>El lunes es el día más alto y el viernes el más bajo. En la GRU, el día de la semana es el 2.º dato que más pesa.</p></div>
+        <div class="ug-fp-fila"><span>Feriados</span><p>No todos bajan la demanda: 18-sep −14 % y Año Nuevo −13 %, pero 21-may +11 %.</p></div>
+        <div class="ug-fp-fila"><span>Tipo de centro</span><p>Los SAPU se mueven más: en febrero bajan 24 %; los hospitales, 10 %.</p></div>
+        <div class="ug-fp-fila"><span>En la GRU</span><p>Darle sus piezas no la mejoró: el error subió de 11,07 % a 11,26 %.</p></div>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<div id="veil"></div>
+</div></div>
+
+<div class="zone l" id="zl"></div>
+<div class="zone r" id="zr"></div>
+<div id="prog"></div>
+<div id="hud"><button id="bIdx">Índice · O</button><button id="bFs">Pantalla completa · F</button></div>
+<div id="idx"><h2 class="tit sm"><em>Sumario</em></h2><div class="acts" id="idxActs"></div></div>
+
+<!-- datos reales (exportar_datos.py → datos.js; construir.py los pega aquí) -->
+<script>/*__DATOS__*/</script>
+
+<script>
+/* ═══════════════ CONFIGURACIÓN ═══════════════ */
+const CONFIG={
+  /* Identidad a medida: sólo estos tres colores; el resto (pálidos, brillantes, -rgb, fondos) se calcula.
+     Ver references/identidad.md para derivarlos del tema de la presentación. */
+  tema:{
+    papel:'#F3F2F7', tinta:'#18181B', acento:'#5B47D6',   // paleta «Lila» del dashboard (estilo.py)
+    secundario:'#D9480F',    // naranja «sobre lo esperado» del dashboard: lo alternativo (baseline)
+    motivo:'red',            // la red de los 26 centros de urgencia, en su ubicación real
+    n:26,                    // el dato: 26 centros
+    semilla:7
+  },
+  logoClaro:'',   // ruta del logo para fondos claros, dentro de una carpeta logos/ · vacío = sin marca
+  logoOscuro:'',
+  logoAlt:'',
+  term:[          // líneas del terminal: [html, ms hasta la siguiente]
+    ['<span class="cm">&gt;</span> arma el informe de caja del día',560],
+    ['',180],
+    ['<span class="warn">▸</span> leyendo los ingresos registrados en el <span class="cm">sistema A</span>',680],
+    ['<span class="warn">▸</span> leyendo los movimientos contables en <span class="cm">sistema B</span>',680],
+    ['<span class="warn">▸</span> cruzando ingresos y egresos documento por documento',760],
+    ['<span class="ok">✓</span> lo que cuadra pasa al informe',600],
+    ['<span class="warn">▸</span> diferencias: quedan en una hoja aparte, sin tocar',760],
+    ['<span class="ok">✓</span> informe listo <span class="cm">— revisar las diferencias antes de cerrar</span>',3000]
+  ]
+};
+
+(function(){
+'use strict';
+const stage=document.getElementById('stage');
+const slides=[...stage.querySelectorAll('.slide')];
+const veil=document.getElementById('veil');
+const QS=new URLSearchParams(location.search);       // ?motivo=barras&acento=1D4ED8 para probar identidades sin editar · ?quieto = sin animación
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches||QS.has('quieto');
+if(reduce) document.documentElement.classList.add('quieto');
+let cur=0, scale=1;
+
+/* ═══════════════ TEMA: tres colores → todas las variables ═══════════════ */
+(function tema(){
+  const T=CONFIG.tema;
+  ['papel','tinta','acento','secundario'].forEach(k=>{ if(QS.get(k)) T[k]='#'+QS.get(k).replace('#',''); });
+  if(QS.get('motivo')) T.motivo=QS.get('motivo');
+  const hex=h=>{ h=h.replace('#',''); if(h.length===3) h=h.split('').map(c=>c+c).join(''); return [0,2,4].map(i=>parseInt(h.substr(i,2),16)); };
+  const mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
+  const toHex=c=>'#'+c.map(v=>v.toString(16).padStart(2,'0')).join('');
+  const lum=c=>{ const f=c.map(v=>{ v/=255; return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4); }); return .2126*f[0]+.7152*f[1]+.0722*f[2]; };
+  const ratio=(a,b)=>{ const A=lum(a),B=lum(b); return (Math.max(A,B)+.05)/(Math.min(A,B)+.05); };
+  const P=hex(T.papel), I=hex(T.tinta), A=hex(T.acento), W=[255,255,255], K=[0,0,0];
+  const deep=mix(I,K,.38), mid=T.secundario?hex(T.secundario):mix(I,P,.42), br=mix(A,W,.24), pale=mix(A,W,.62);
+  const onA=lum(A)>.4?deep:mix(A,W,.94);
+  const R=document.documentElement.style, set=(k,c)=>{ R.setProperty(k,toHex(c)); R.setProperty(k+'-rgb',c.join(',')); };
+  set('--paper',P); set('--ink',I); set('--ink-deep',deep); set('--acc',A); set('--acc-br',br); set('--on-acc',onA); set('--mid',mid);
+  R.setProperty('--paper-2',toHex(mix(P,I,.07))); R.setProperty('--acc-pale',toHex(pale));
+  R.setProperty('--soft',toHex(mix(I,P,.62))); R.setProperty('--stage-bg',toHex(mix(deep,K,.45)));
+  const chk=(n,a,b,min)=>{ const r=ratio(a,b); if(r<min) console.warn('[tema] contraste bajo · '+n+': '+r.toFixed(1)+' (mínimo '+min+')'); };
+  chk('tinta sobre papel',I,P,7); chk('acento sobre papel',A,P,3); chk('acento pálido sobre fondo oscuro',pale,deep,4.5); chk('texto sobre acento',onA,A,4.5);
+})();
+
+/* ═══════════════ ESTRUCTURA: actos, folio, sumarios, palabras, escalonados ═══════════════ */
+const acts=[];
+slides.forEach((s,i)=>{ const a=s.dataset.act||'—'; let g=acts.find(x=>x.name===a);
+  if(!g){ g={name:a,items:[]}; acts.push(g); } g.items.push(i); s._act=acts.indexOf(g); });
+const pad=n=>String(n).padStart(2,'0');
+const maxStep=s=>{ if(s._max==null){ let m=0; s.querySelectorAll('[data-step]').forEach(e=>{ m=Math.max(m,+e.dataset.step||0); }); s._max=m; } return s._max; };
+
+/* folio: «02 — ACTO ───── ●●○ 07 / 24» */
+slides.forEach((s,i)=>{
+  if(s.classList.contains('cvr')||s.hasAttribute('data-nofolio')) return;
+  const f=document.createElement('div'); f.className='folio';
+  let dots=''; for(let k=0;k<maxStep(s);k++) dots+='<i></i>';
+  f.innerHTML='<span><b>'+pad(s._act+1)+'</b> — '+(s.dataset.act||'')+'</span><i class="fo-r"></i><span class="fo-s">'+dots+'</span><span>'+pad(i+1)+' / '+pad(slides.length)+'</span>';
+  s.insertBefore(f,s.firstChild);
+});
+/* portadillas: numeral del acto y sumario con sus láminas */
+document.querySelectorAll('[data-actnum]').forEach(e=>{ if(!e.textContent.trim()) e.textContent=slideOf(e)._act+1; });
+document.querySelectorAll('[data-sumario]').forEach(ol=>{ const s=slideOf(ol), me=slides.indexOf(s);
+  ol.innerHTML=acts[s._act].items.filter(i=>i!==me).map(i=>'<li><b>'+pad(i+1)+'</b><span>'+(slides[i].dataset.title||'')+'</span></li>').join(''); });
+/* data-split: cada palabra en su máscara */
+document.querySelectorAll('[data-split]').forEach(el=>{ let i=0;
+  (function walk(node){ [...node.childNodes].forEach(ch=>{
+    if(ch.nodeType===3){ const fr=document.createDocumentFragment();
+      ch.textContent.split(/(\s+)/).forEach(tok=>{ if(!tok) return;
+        if(/^\s+$/.test(tok)){ fr.appendChild(document.createTextNode(' ')); return; }
+        const w=document.createElement('span'), wi=document.createElement('span');
+        w.className='w'; wi.className='wi'; wi.style.setProperty('--i',i++); wi.textContent=tok; w.appendChild(wi); fr.appendChild(w); });
+      node.replaceChild(fr,ch); }
+    else if(ch.nodeType===1&&ch.tagName!=='BR') walk(ch); }); })(el); });
+/* data-stagger="tipo base paso": los hijos se escalonan solos */
+document.querySelectorAll('[data-stagger]').forEach(c=>{ const t=c.dataset.stagger.trim().split(/\s+/).filter(Boolean);
+  const type=t[0]&&isNaN(t[0])?t.shift():'rise', base=parseFloat(t[0]!=null?t[0]:.3), step=parseFloat(t[1]!=null?t[1]:.09);
+  [...c.children].forEach((ch,i)=>{ if(!ch.hasAttribute('data-a')) ch.setAttribute('data-a',type); ch.style.setProperty('--d',(base+i*step).toFixed(2)+'s'); }); });
+
+/* ═══════════════ MOTOR ═══════════════ */
+function fit(){ scale=Math.min(innerWidth/1600,innerHeight/900); stage.style.transform='translate(-50%,-50%) scale('+scale+')'; }
+addEventListener('resize',fit); fit();
+
+/* pasos dentro de la lámina */
+function setStep(s,at){
+  s._at=at; if(maxStep(s)){ s.dataset.at=at; s.style.setProperty('--at',at); }   /* sin pasos no se toca: permite fijar --at a mano */
+  s.querySelectorAll('[data-step]').forEach(e=>{ const k=+e.dataset.step;
+    e.classList.toggle('s-on',k<=at); e.classList.toggle('s-past',k<at); e.classList.toggle('s-now',k===at); });
+  s.querySelectorAll('.fo-s i').forEach((d,k)=>d.classList.toggle('on',k<at));
+  s.dispatchEvent(new CustomEvent('paso',{detail:{at}}));
+}
+
+/* barra de progreso por actos */
+const prog=document.getElementById('prog');
+prog.innerHTML=acts.map(g=>'<div class="pg" style="flex:'+g.items.length+'"><i></i></div>').join('');
+function ui(){
+  const a=slides[cur]._act;
+  [...prog.children].forEach((p,k)=>{ const g=acts[k]; p.firstChild.style.width=(k<a?100:k>a?0:(g.items.indexOf(cur)+1)/g.items.length*100)+'%'; });
+  [...document.querySelectorAll('#idx a')].forEach((x,i)=>x.classList.toggle('cur',i===cur));
+  try{ history.replaceState(null,'','#'+(cur+1)); }catch(err){}
+}
+
+/* transiciones */
+let tmr=[], pendSwap=null;
+function clean(){
+  tmr.forEach(clearTimeout); tmr=[];
+  if(pendSwap){ const f=pendSwap; pendSwap=null; f(); }
+  slides.forEach(s=>s.classList.remove('leaving','out-fwd','out-back','out-fade','in-fwd','in-back','in-fade'));
+  veil.className='';
+  document.querySelectorAll('[data-morph]').forEach(e=>{ e.style.visibility=''; });
+}
+/* movimiento mágico: el mismo data-morph en dos láminas seguidas viaja de un lugar al otro */
+function pairs(a,b){ const out=[]; b.querySelectorAll('[data-morph]').forEach(el=>{
+  const o=a.querySelector('[data-morph="'+el.dataset.morph+'"]'); if(o) out.push([o,el]); }); return out; }
+function flip(ps){ ps.forEach(([o,el])=>{
+  const r0=o.getBoundingClientRect(), r1=el.getBoundingClientRect(); if(!r0.width||!r1.width||!el.animate) return;
+  const dx=(r0.left-r1.left)/scale, dy=(r0.top-r1.top)/scale, sx=r0.width/r1.width, sy=r0.height/r1.height;
+  o.style.visibility='hidden';
+  el.animate([{transformOrigin:'0 0',transform:'translate('+dx+'px,'+dy+'px) scale('+sx+','+sy+')'},{transformOrigin:'0 0',transform:'none'}],
+    {duration:820,easing:'cubic-bezier(.16,1,.3,1)'}); }); }
+
+function go(n,o){
+  o=o||{};
+  n=Math.max(0,Math.min(slides.length-1,n));
+  const first=!slides[cur].classList.contains('active');
+  if(n===cur&&!first) return;
+  const from=slides[cur], to=slides[n], dir=n>=cur?'fwd':'back';
+  let kind=(first||o.jump||reduce)?'fade':(from._act!==to._act?'page':'slide');
+  const ms=kind==='slide'?pairs(from,to):[];
+  if(ms.length) kind='morph';
+  const at=o.at!=null?o.at:(dir==='back'&&!o.jump&&!first?maxStep(to):0);
+  const swap=()=>{ from.classList.remove('active'); cur=n; setStep(to,at); to.classList.add('active'); ui(); };
+  if(kind==='page'){
+    veil.className='in '+dir; pendSwap=swap;
+    tmr.push(setTimeout(()=>{ pendSwap=null; swap(); veil.className='out '+dir; },460));
+    tmr.push(setTimeout(clean,980));
+  } else if(kind==='slide'){
+    from.classList.add('leaving','out-'+dir); swap(); to.classList.add('in-'+dir); tmr.push(setTimeout(clean,840));
+  } else if(kind==='morph'){
+    from.classList.add('leaving','out-fade'); const rects=ms; swap(); to.classList.add('in-fade'); flip(rects); tmr.push(setTimeout(clean,860));
+  } else { swap(); to.classList.add('in-fade'); tmr.push(setTimeout(clean,560)); }
+}
+function next(){ clean(); const s=slides[cur]; if((s._at||0)<maxStep(s)) setStep(s,(s._at||0)+1); else go(cur+1); }
+function prev(){ clean(); const s=slides[cur]; if((s._at||0)>0) setStep(s,s._at-1); else go(cur-1); }
+
+addEventListener('keydown',e=>{
+  const k=e.key;
+  if(k==='ArrowRight'||k===' '||k==='PageDown'||k==='ArrowDown'){e.preventDefault();next();}
+  else if(k==='ArrowLeft'||k==='PageUp'||k==='ArrowUp'){e.preventDefault();prev();}
+  else if(k==='Home'){ clean(); go(0,{jump:true}); } else if(k==='End'){ clean(); go(slides.length-1,{jump:true}); }
+  else if(k==='f'||k==='F') toggleFs();
+  else if(k==='o'||k==='O') toggleIdx();
+  else if(k==='Escape') idx.classList.remove('on');
+});
+
+/* zonas laterales para avanzar con clic, que dejan pasar el clic a los controles de la lámina */
+function zoneTap(step){
+  return e=>{
+    const z=e.currentTarget; z.style.pointerEvents='none';
+    const el=document.elementFromPoint(e.clientX,e.clientY);
+    z.style.pointerEvents='';
+    const hit=el&&el.closest('button,label,a,input,[data-k]');
+    if(hit&&slides[cur].contains(hit)){
+      if(typeof hit.click==='function') hit.click(); else hit.dispatchEvent(new MouseEvent('click',{bubbles:true}));
+      return;
+    }
+    step();
+  };
+}
+document.getElementById('zr').onclick=zoneTap(next);
+document.getElementById('zl').onclick=zoneTap(prev);
+let tx=0;
+addEventListener('touchstart',e=>tx=e.changedTouches[0].clientX,{passive:true});
+addEventListener('touchend',e=>{ if(e.target.closest&&e.target.closest('[data-cmp],[data-e3d]')) return;
+  const d=e.changedTouches[0].clientX-tx; if(Math.abs(d)>60)(d<0?next:prev)(); },{passive:true});
+
+function toggleFs(){
+  if(!document.fullscreenElement){
+    const r=document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen;
+    if(r){ try{ const p=r.call(document.documentElement); if(p&&p.catch) p.catch(()=>{}); }catch(err){} }
+  } else document.exitFullscreen();
+}
+document.getElementById('bFs').onclick=toggleFs;
+
+/* índice agrupado por actos */
+const idx=document.getElementById('idx');
+function toggleIdx(){idx.classList.toggle('on');}
+document.getElementById('bIdx').onclick=toggleIdx;
+(function buildIdx(){
+  const wrap=document.getElementById('idxActs');
+  wrap.innerHTML=acts.map((g,k)=>'<div><div class="act-t">'+pad(k+1)+' — '+g.name+'</div>'+
+    g.items.map(i=>'<a data-go="'+i+'"><b>'+pad(i+1)+'</b><span>'+(slides[i].dataset.title||'')+'</span></a>').join('')+'</div>').join('');
+  wrap.onclick=e=>{ const a=e.target.closest('a'); if(a){ clean(); go(+a.dataset.go,{jump:true}); idx.classList.remove('on'); } };
+})();
+
+/* marca en cada lámina, versión clara u oscura según el fondo */
+(function brandmarks(){
+  if(!CONFIG.logoClaro) return;
+  slides.forEach(s=>{
+    const dark=/\b(deep|dark|accent)\b/.test(s.className);
+    const d=document.createElement('div'); d.className='brandmark';
+    d.innerHTML='<img alt="'+CONFIG.logoAlt+'" src="'+(dark?CONFIG.logoOscuro||CONFIG.logoClaro:CONFIG.logoClaro)+'">';
+    s.appendChild(d);
+  });
+})();
+
+/* temporizador por lámina: data-min="10" · tecla S o clic inicia/pausa · clic derecho reinicia */
+(function timers(){
+  const R=84, C=2*Math.PI*R;
+  const mmss=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+  slides.forEach(s=>{
+    if(!s.dataset.min) return;
+    const total=parseInt(s.dataset.min,10)*60; let left=total, id=null;
+    const b=document.createElement('button'); b.className='timerbox'; b.type='button';
+    b.innerHTML='<div class="ring"><svg viewBox="0 0 186 186" aria-hidden="true"><circle class="trk" cx="93" cy="93" r="'+R+'"/>'+
+      '<circle class="prg" cx="93" cy="93" r="'+R+'" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="0"/></svg>'+
+      '<div class="tv">'+mmss(total)+'</div></div><div class="tl">Tecla S · iniciar</div>';
+    const prg=b.querySelector('.prg'), tv=b.querySelector('.tv'), tl=b.querySelector('.tl');
+    const paint=()=>{ tv.textContent=mmss(Math.max(0,left)); prg.style.strokeDashoffset=(C*(1-Math.max(0,left)/total)).toFixed(1); };
+    const stop=()=>{ if(id){clearInterval(id); id=null;} };
+    const reset=()=>{ stop(); left=total; b.className='timerbox'; tl.textContent='Tecla S · iniciar'; paint(); };
+    const start=()=>{ b.classList.remove('paused'); b.classList.add('run'); tl.textContent='Tecla S · pausar';
+      id=setInterval(()=>{ left--; paint(); if(left<=0){ stop(); b.classList.remove('run'); b.classList.add('done');
+        tl.textContent='Tiempo cumplido · S reinicia'; } },1000); };
+    const pause=()=>{ stop(); b.classList.remove('run'); b.classList.add('paused'); tl.textContent='Tecla S · seguir'; };
+    b.addEventListener('click',e=>{ e.stopPropagation(); if(b.classList.contains('done')) reset(); else if(id) pause(); else start(); b.blur(); });
+    b.addEventListener('contextmenu',e=>{e.preventDefault(); reset();});
+    paint(); s.appendChild(b);
+  });
+  addEventListener('keydown',e=>{ if(e.key!=='s'&&e.key!=='S') return;
+    const t=slides[cur].querySelector('.timerbox'); if(t){ e.preventDefault(); t.click(); } });
+})();
+
+/* pantalla siempre encendida mientras se presenta en pantalla completa */
+(function stayAwake(){
+  if(!('wakeLock' in navigator)) return;
+  let lock=null;
+  async function acquire(){ if(lock||!document.fullscreenElement) return;
+    try{ lock=await navigator.wakeLock.request('screen'); lock.addEventListener('release',()=>{lock=null;}); }catch(err){ lock=null; } }
+  async function drop(){ if(!lock) return; const l=lock; lock=null; try{ await l.release(); }catch(err){} }
+  document.addEventListener('fullscreenchange',()=>{ document.fullscreenElement?acquire():drop(); });
+  document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') acquire(); });
+})();
+
+/* HUD y cursor se esconden solos · paralaje leve */
+const hud=document.getElementById('hud'); let t1,t2,praf=0;
+function wake(e){ hud.classList.add('show'); document.body.classList.remove('hide-cursor');
+  clearTimeout(t1);clearTimeout(t2);
+  t1=setTimeout(()=>hud.classList.remove('show'),2600);
+  t2=setTimeout(()=>document.body.classList.add('hide-cursor'),3400);
+  if(e&&!reduce&&!praf) praf=requestAnimationFrame(()=>{ praf=0;
+    stage.style.setProperty('--mx',(e.clientX/innerWidth*2-1).toFixed(3)); stage.style.setProperty('--my',(e.clientY/innerHeight*2-1).toFixed(3)); }); }
+addEventListener('mousemove',wake); wake();
+
+/* ═══════════════ UTILIDADES PARA COMPONENTES ═══════════════ */
+/* corre enter() cada vez que la lámina queda activa y leave() cuando se va */
+function onActive(sec,enter,leave){
+  if(!sec) return; let was=false;
+  const check=()=>{ const on=sec.classList.contains('active');
+    if(on&&!was) enter(); else if(!on&&was&&leave) leave(); was=on; };
+  new MutationObserver(check).observe(sec,{attributes:true,attributeFilter:['class']});
+  check();
+}
+function slideOf(el){ return el&&el.closest('section.slide'); }
+const fmtCL=(v,dec)=>{ const p=Math.abs(v).toFixed(dec||0).split('.'); p[0]=p[0].replace(/\B(?=(\d{3})+(?!\d))/g,'.'); return (v<0?'−':'')+p.join(','); };
+
+/* ── cifras que cuentan: <span data-count="1250" data-dec="1" data-pre="$ " data-suf=" %"> ── */
+document.querySelectorAll('[data-count]').forEach(el=>{
+  const end=parseFloat(el.dataset.count), dec=+el.dataset.dec||0, pre=el.dataset.pre||'', suf=el.dataset.suf||'';
+  const put=v=>{ el.textContent=pre+fmtCL(v,dec)+suf; }; let raf=0, to=0;
+  put(end);
+  onActive(slideOf(el),()=>{ if(reduce) return; put(0); cancelAnimationFrame(raf); clearTimeout(to);
+    to=setTimeout(()=>{ const t0=performance.now(), D=1500;
+      (function tick(now){ const p=Math.min(1,(now-t0)/D), e=1-Math.pow(1-p,4); put(end*e); if(p<1) raf=requestAnimationFrame(tick); else put(end); })(t0); },
+      +(el.dataset.delay||450)); },
+    ()=>{ cancelAnimationFrame(raf); clearTimeout(to); put(end); });
+});
+
+/* ── terminal que se escribe sola ── */
+document.querySelectorAll('[data-term]').forEach(term=>{
+  const el=term.querySelector('.tbody'); let timer=null;
+  el.innerHTML=CONFIG.term.map(l=>'<div>'+l[0]+'</div>').join('');   /* completo desde el inicio: así sale al imprimir */
+  function run(){ clearTimeout(timer); el.innerHTML=''; let i=0; const L=CONFIG.term;
+    (function step(){ if(i<L.length){ el.insertAdjacentHTML('beforeend','<div>'+L[i][0]+'</div>'); timer=setTimeout(step,L[i][1]); i++; }
+      else timer=setTimeout(run,900); })(); }
+  onActive(slideOf(term),run,()=>clearTimeout(timer));
+});
+
+/* ── acuerdos: clic marca / desmarca ── */
+document.querySelectorAll('[data-pacts] button').forEach(b=>b.addEventListener('click',()=>b.classList.toggle('on')));
+
+/* ── cuadrícula de unidades ── */
+document.querySelectorAll('.unid').forEach(u=>{ const a=+u.dataset.on||0, b=+u.dataset.on2||0, n=+u.dataset.n||100; let h='';
+  for(let i=0;i<n;i++) h+='<i style="--i:'+i+'"'+(i<a?' class="on"':i<a+b?' class="on2"':'')+'></i>'; u.innerHTML=h; });
+
+/* ── gráfico de pendiente ── */
+document.querySelectorAll('.pend[data-pend]').forEach(h=>{
+  const D=JSON.parse(h.dataset.pend), W=900, H=440, xa=360, xb=720, top=56, bot=H-18;
+  const vals=D.flatMap(d=>[d.a,d.b]), mx=Math.max.apply(null,vals), mn=h.dataset.min!=null?+h.dataset.min:Math.min.apply(null,vals.concat(0));
+  const y=v=>bot-(v-mn)/((mx-mn)||1)*(bot-top), f=v=>String(v).replace('.',','), u=h.dataset.unidad?' '+h.dataset.unidad:'';
+  const place=k=>{ const a=D.map((d,i)=>({i,y:y(d[k])})).sort((p,q)=>p.y-q.y);
+    for(let j=1;j<a.length;j++) if(a[j].y-a[j-1].y<34) a[j].y=a[j-1].y+34;
+    const over=a.length?a[a.length-1].y-(H-4):0; if(over>0) a.forEach(p=>{ p.y-=over; });
+    const o=[]; a.forEach(p=>{ o[p.i]=p.y; }); return o; };
+  const la=place('a'), lb=place('b');
+  let s='<svg viewBox="0 0 '+W+' '+H+'" aria-hidden="true"><line class="ax" x1="'+xa+'" y1="'+(top-16)+'" x2="'+xa+'" y2="'+(bot+8)+'"/>'+
+    '<line class="ax" x1="'+xb+'" y1="'+(top-16)+'" x2="'+xb+'" y2="'+(bot+8)+'"/>'+
+    '<text class="axl" x="'+xa+'" y="12" text-anchor="middle">'+(h.dataset.de||'Antes')+'</text><text class="axl" x="'+xb+'" y="12" text-anchor="middle">'+(h.dataset.a2||'Después')+'</text>';
+  D.forEach((d,i)=>{ s+='<g class="'+(d.hi?'hi':'')+'"><path class="ln" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" data-a="draw" style="--d:'+(.45+i*.14).toFixed(2)+'s" d="M'+xa+' '+y(d.a).toFixed(1)+'L'+xb+' '+y(d.b).toFixed(1)+'"/>'+
+    '<circle cx="'+xa+'" cy="'+y(d.a).toFixed(1)+'" r="5"/><circle cx="'+xb+'" cy="'+y(d.b).toFixed(1)+'" r="5" data-a="pop" style="--d:'+(1.5+i*.14).toFixed(2)+'s;transform-box:fill-box;transform-origin:center"/>'+
+    '<text x="'+(xa-18)+'" y="'+(la[i]+6).toFixed(1)+'" text-anchor="end">'+d.n+'  <tspan class="v" dx="8">'+f(d.a)+u+'</tspan></text>'+
+    '<text x="'+(xb+18)+'" y="'+(lb[i]+6).toFixed(1)+'" data-a="fade" style="--d:'+(1.6+i*.14).toFixed(2)+'s"><tspan class="v">'+f(d.b)+u+'</tspan></text></g>'; });
+  h.innerHTML=s+'</svg>';
+});
+
+/* ── comparador deslizante: se mueve solo hasta que lo tocas (patrón held) ── */
+document.querySelectorAll('[data-cmp]').forEach(c=>{
+  let held=false, raf=0, t0=0, drag=false;
+  const set=x=>c.style.setProperty('--x',Math.max(3,Math.min(97,x)).toFixed(2)+'%');
+  const fromEv=e=>{ const r=c.getBoundingClientRect(); set((e.clientX-r.left)/r.width*100); };
+  c.addEventListener('pointerdown',e=>{ held=true; drag=true; cancelAnimationFrame(raf); try{ c.setPointerCapture(e.pointerId); }catch(err){} fromEv(e); });
+  c.addEventListener('pointermove',e=>{ if(drag) fromEv(e); });
+  ['pointerup','pointercancel'].forEach(n=>c.addEventListener(n,()=>{ drag=false; }));
+  c.addEventListener('click',e=>e.stopPropagation());
+  function loop(now){ if(held) return; set(50-30*Math.sin((now-t0)/6500*2*Math.PI)); raf=requestAnimationFrame(loop); }
+  onActive(slideOf(c),()=>{ held=false; cancelAnimationFrame(raf); if(reduce){ set(50); return; }
+    set(50); t0=performance.now()+900; raf=requestAnimationFrame(loop); },()=>cancelAnimationFrame(raf));
+});
+
+/* ── zoom a detalle: un encuadre por paso ── */
+document.querySelectorAll('.zoom[data-zoom]').forEach(z=>{
+  const inn=z.querySelector('.zoom-in'), st=z.dataset.zoom.split(';').map(s=>s.split(',').map(Number));
+  const set=at=>{ const v=st[Math.min(at,st.length-1)], s=v[0], W=z.clientWidth, H=z.clientHeight;
+    const tx=Math.min(0,Math.max(W-W*s,W/2-v[1]/100*W*s)), ty=Math.min(0,Math.max(H-H*s,H/2-v[2]/100*H*s));
+    inn.style.transform='translate('+tx.toFixed(1)+'px,'+ty.toFixed(1)+'px) scale('+s+')'; };
+  slideOf(z).addEventListener('paso',e=>set(e.detail.at)); set(0);
+});
+
+/* ── escena 3D: en vivo (vendor/visor3d.js) o video renderizado en Blender. Ver references/tres-d.md ── */
+document.querySelectorAll('.e3d[data-e3d="vivo"]').forEach(el=>{
+  if(window.Visor3D) window.Visor3D.montar(el,{reduce,onActive,slideOf});
+  else { el.classList.add('sin3d'); console.warn('[3d] falta <script src="vendor/visor3d.js"> antes del script principal'); }
+});
+/* video: data-src y data-tiempos="t0,t1,…" (segundos de cada paso; si t0 > 0, el tramo 0→t0 es la entrada).
+   → reproduce hasta el tiempo del paso · ← recorre el video en reversa. Rótulos con posición fija (left/top en %). */
+document.querySelectorAll('.e3d[data-e3d="video"]').forEach(el=>{
+  const sec=slideOf(el), T=(el.dataset.tiempos||'0').split(',').map(Number), tOf=at=>T[Math.min(at,T.length-1)];
+  const v=document.createElement('video'); v.muted=true; v.playsInline=true; v.preload='auto'; el.insertBefore(v,el.firstChild);
+  const src=el.dataset.src||'';
+  /* se baja completo a un blob: así se puede saltar a cualquier segundo aunque el servidor no acepte rangos
+     (python -m http.server no los acepta) y también cuando viene incrustado como data: */
+  fetch(src).then(r=>{ if(!r.ok) throw 0; return r.blob(); }).then(b=>{ v.src=URL.createObjectURL(b); }).catch(()=>{ v.src=src; });
+  v.addEventListener('error',()=>el.classList.add('sin3d'));
+  const L=[...el.querySelectorAll('.e3d-lbl')], M=maxStep(sec);
+  const lbl=at=>L.forEach(l=>{ const d=+(l.dataset.desde||0), h=l.dataset.hasta!=null?+l.dataset.hasta:null; l.classList.toggle('on',at>=d&&(h==null||at<h)); });
+  L.forEach(l=>{ const d=+(l.dataset.desde||0), h=l.dataset.hasta!=null?+l.dataset.hasta:null;
+    l.classList.toggle('fin',M>=d&&(h==null||M<h)); l.style.setProperty('--fx',l.style.left); l.style.setProperty('--fy',l.style.top); });
+  let raf=0, active=false;
+  function irA(t,salto){
+    cancelAnimationFrame(raf); v.pause();
+    if(salto||reduce||!active){ v.currentTime=t; return; }
+    if(t>v.currentTime+.04){ v.play().catch(()=>{ v.currentTime=t; });
+      (function watch(){ if(v.currentTime>=t-.02){ v.pause(); v.currentTime=t; return; } raf=requestAnimationFrame(watch); })(); }
+    else { const t0=performance.now(), from=v.currentTime, dur=Math.max(300,(from-t)*800);
+      (function back(now){ const p=Math.min(1,(now-t0)/dur); v.currentTime=from+(t-from)*p; if(p<1) raf=requestAnimationFrame(back); })(t0); }
+  }
+  sec.addEventListener('paso',e=>{ irA(tOf(e.detail.at),!active); lbl(e.detail.at); });
+  onActive(sec,()=>{ active=true; const a=sec._at||0; lbl(a);
+      if(a===0&&!reduce&&tOf(0)>0){ v.currentTime=0; irA(tOf(0)); } else irA(tOf(a),true); },
+    ()=>{ active=false; cancelAnimationFrame(raf); v.pause(); });
+});
+
+/* ═══════════════ MOTIVOS GENERATIVOS ═══════════════
+   <canvas class="motivo" data-motivo="anillos" data-n="24" data-fx="1130" data-fy="400" data-velos="x,y,r,o;…">
+   Cada motivo dibuja N elementos (N = un dato real) y el último va en acento. Semilla fija = mismo dibujo siempre. */
+const rng=seed=>{ let s=seed>>>0; return ()=>{ s=(s*1664525+1013904223)>>>0; return s/4294967296; }; };
+const MOT={};
+
+/* curvas de nivel: relieve de gaussianas + marching squares; una curva por unidad */
+MOT.curvas=function(P){
+  const W=1600,H=900,S=6,C=Math.ceil(W/S)+1,R=Math.ceil(H/S)+1,N=P.N, ox=P.fx-1110, oy=P.fy-350;
+  const HILLS=[{x:1110,y:350,s:175,a:1,T:61},{x:1450,y:650,s:140,a:.7,T:73},{x:820,y:175,s:118,a:.55,T:57},
+               {x:1500,y:150,s:108,a:.48,T:83},{x:1010,y:760,s:150,a:.42,T:67}].map(h=>({x:h.x+ox,y:h.y+oy,s:h.s,a:h.a,T:h.T}));
+  const g=new Float32Array(C*R); let LO=.1,HI=1,ST=.03,best={};
+  function field(t){
+    const hs=HILLS.map((h,i)=>({x:h.x+34*Math.sin(2*Math.PI*t/h.T+i), y:h.y+26*Math.cos(2*Math.PI*t/(h.T*1.3)+i*1.7),
+      a:h.a*(1+.05*Math.sin(2*Math.PI*t/(h.T*.8)+i)), k:1/(2*h.s*h.s)}));
+    for(let r=0;r<R;r++){ const y=r*S;
+      for(let c=0;c<C;c++){ const x=c*S; let f=0;
+        for(const h of hs){ const dx=x-h.x,dy=y-h.y; f+=h.a*Math.exp(-(dx*dx+dy*dy)*h.k); }
+        f+=.06*Math.sin(x*.0061+t*.021)*Math.cos(y*.0053-t*.017)+.035*Math.sin((x*.6+y)*.0042+t*.013);
+        g[r*C+c]=f; } }
+    return hs[0];
+  }
+  field(0); let mx=-1e9; for(let k=0;k<g.length;k++) if(g[k]>mx) mx=g[k]; HI=mx-.035; ST=(HI-LO)/(N-1);
+  return {live:true,
+    draw(ctx,t,rev){
+      const hc=field(t), paths=[], TA=-2.55; best={};
+      for(let i=0;i<N;i++) paths.push(new Path2D());
+      for(let r=0;r<R-1;r++) for(let c=0;c<C-1;c++){
+        const va=g[r*C+c], vb=g[r*C+c+1], vc=g[(r+1)*C+c+1], vd=g[(r+1)*C+c];
+        const mn=Math.min(va,vb,vc,vd), mxx=Math.max(va,vb,vc,vd);
+        const i0=Math.max(0,Math.ceil((mn-LO)/ST)), i1=Math.min(N-1,Math.floor((mxx-LO)/ST));
+        const x=c*S, y=r*S;
+        for(let i=i0;i<=i1;i++){
+          const L=LO+i*ST, k=(va>=L?8:0)|(vb>=L?4:0)|(vc>=L?2:0)|(vd>=L?1:0);
+          if(k===0||k===15) continue;
+          const T=()=>[x+S*(L-va)/(vb-va),y], Rt=()=>[x+S,y+S*(L-vb)/(vc-vb)],
+                B=()=>[x+S*(L-vd)/(vc-vd),y+S], Lf=()=>[x,y+S*(L-va)/(vd-va)];
+          let segs;
+          switch(k){case 1:case 14:segs=[[Lf(),B()]];break;case 2:case 13:segs=[[B(),Rt()]];break;
+            case 3:case 12:segs=[[Lf(),Rt()]];break;case 4:case 11:segs=[[T(),Rt()]];break;
+            case 6:case 9:segs=[[T(),B()]];break;case 7:case 8:segs=[[Lf(),T()]];break;
+            case 5:segs=[[Lf(),T()],[B(),Rt()]];break;case 10:segs=[[T(),Rt()],[Lf(),B()]];break;}
+          for(const sg of segs){ const p=sg[0], q=sg[1];
+            paths[i].moveTo(p[0],p[1]); paths[i].lineTo(q[0],q[1]);
+            if(P.desde!=null&&i%5===0){
+              const mx2=(p[0]+q[0])/2, my2=(p[1]+q[1])/2;
+              if(mx2<60||mx2>1540||my2<60||my2>840) continue;
+              let d=Math.atan2(my2-hc.y,mx2-hc.x)-TA; d=Math.abs(Math.atan2(Math.sin(d),Math.cos(d)));
+              if(!best[i]||d<best[i].d) best[i]={d,x:mx2,y:my2,a:Math.atan2(q[1]-p[1],q[0]-p[0])};
+            } }
+        }
+      }
+      for(let i=0;i<N;i++){ const a=rev(i); if(a<=0) continue;
+        if(i===N-1){ ctx.strokeStyle='rgba('+P.C.hi+','+a+')'; ctx.lineWidth=1.7; }
+        else if(i%5===0){ ctx.strokeStyle='rgba('+P.C.fg+','+(.42*a)+')'; ctx.lineWidth=1.05; }
+        else { ctx.strokeStyle='rgba('+P.C.fg+','+(.18*a)+')'; ctx.lineWidth=.75; }
+        ctx.stroke(paths[i]); }
+    },
+    over(ctx,rev){   /* rótulos sobre las curvas maestras, fuera de las veladuras */
+      if(P.desde==null) return;
+      ctx.font='11px FragmentMono, monospace'; ctx.textAlign='center'; ctx.textBaseline='middle';
+      for(const i in best){ const b=best[i], a=rev(+i); if(a<.05) continue;
+        if(P.velos.some(v=>Math.hypot(b.x-v[0],b.y-v[1])<v[2]*.8)) continue;
+        let ang=b.a; if(ang>Math.PI/2) ang-=Math.PI; if(ang<-Math.PI/2) ang+=Math.PI;
+        ctx.save(); ctx.translate(b.x,b.y); ctx.rotate(ang);
+        ctx.lineWidth=7; ctx.strokeStyle='rgba('+P.C.bg+','+a+')'; ctx.strokeText(String(P.desde+ +i),0,0);
+        ctx.fillStyle=+i===N-1?'rgba('+P.C.hi+','+a+')':'rgba('+P.C.fg+','+(.6*a)+')'; ctx.fillText(String(P.desde+ +i),0,0);
+        ctx.restore(); }
+    }};
+};
+
+/* anillos de crecimiento: un anillo irregular por unidad, como el corte de un tronco */
+MOT.anillos=function(P){
+  const r=rng(P.seed*977+11), ph=[], am=[]; for(let k=0;k<5;k++){ ph.push(r()*6.283); am.push(.35+r()*.65); }
+  const gap=Math.min(24,620/P.N);
+  return {live:true, draw(ctx,t,rev){
+    for(let i=0;i<P.N;i++){ const a=rev(i); if(a<=0) continue; const R0=22+i*gap, k=.25+.75*i/P.N;
+      ctx.beginPath();
+      for(let th=0;th<=6.3;th+=.03){ let w=0; for(let j=0;j<5;j++) w+=am[j]*Math.sin((j+2)*th+ph[j]+t*.045*(j%2?1:-1));
+        const rr=R0*(1+.04*w*k)+3*Math.sin(th*9+i*.7)*k, x=P.fx+rr*Math.cos(th), y=P.fy+rr*Math.sin(th)*.94;
+        if(th===0) ctx.moveTo(x,y); else ctx.lineTo(x,y); }
+      ctx.closePath();
+      if(i===P.N-1){ ctx.strokeStyle='rgba('+P.C.hi+','+a+')'; ctx.lineWidth=1.8; }
+      else if(i%5===4){ ctx.strokeStyle='rgba('+P.C.fg+','+(.45*a)+')'; ctx.lineWidth=1.1; }
+      else { ctx.strokeStyle='rgba('+P.C.fg+','+(.2*a)+')'; ctx.lineWidth=.8; }
+      ctx.stroke(); } }};
+};
+
+/* trama: un hilo vertical por unidad, cruzado por una urdimbre tenue */
+MOT.trama=function(P){
+  const r=rng(P.seed*313+5), th=[]; for(let i=0;i<P.N;i++) th.push({p:r()*6.283,q:r()*6.283,a:14+r()*22});
+  const x0=P.fx-430, span=860;
+  return {live:true, draw(ctx,t,rev){
+    ctx.lineWidth=.7;
+    for(let j=0;j<11;j++){ const y=60+j*78; ctx.strokeStyle='rgba('+P.C.fg+',.09)'; ctx.beginPath();
+      for(let x=x0-60;x<=x0+span+60;x+=14){ const yy=y+7*Math.sin(x*.011+j+t*.06); if(x===x0-60) ctx.moveTo(x,yy); else ctx.lineTo(x,yy); } ctx.stroke(); }
+    for(let i=0;i<P.N;i++){ const a=rev(i); if(a<=0) continue; const h=th[i], xi=x0+(i+.5)*span/P.N, yEnd=900*a;
+      ctx.beginPath();
+      for(let y=0;y<=yEnd;y+=12){ const x=xi+h.a*Math.sin(y*.0058+h.p+t*.07)+8*Math.sin(y*.017+h.q); if(y===0) ctx.moveTo(x,y); else ctx.lineTo(x,y); }
+      if(i===P.N-1){ ctx.strokeStyle='rgba('+P.C.hi+',1)'; ctx.lineWidth=2; }
+      else { ctx.strokeStyle='rgba('+P.C.fg+','+(i%5===4?.42:.22)+')'; ctx.lineWidth=i%5===4?1.2:.85; }
+      ctx.stroke(); } }};
+};
+
+/* constelación: un punto por unidad, unidos por cercanía */
+MOT.constelacion=function(P){
+  const r=rng(P.seed*131+3), pts=[]; for(let i=0;i<P.N;i++) pts.push({x:P.fx+(r()+r()+r()-1.5)*780, y:P.fy+(r()+r()+r()-1.5)*560, r:1.6+r()*2.4});
+  const ed=[]; for(let i=0;i<P.N;i++) for(let j=i+1;j<P.N;j++){ const d=Math.hypot(pts[i].x-pts[j].x,pts[i].y-pts[j].y); if(d<190) ed.push([i,j,.34*(1-d/190)]); }
+  let hotI=0, hd=1e9; pts.forEach((p,i)=>{ const d=Math.hypot(p.x-P.fx,p.y-P.fy); if(d<hd){ hd=d; hotI=i; } });
+  return {live:false, draw(ctx,t,rev){
+    ctx.lineWidth=.8;
+    ed.forEach(e=>{ const a=Math.min(rev(e[0]),rev(e[1])); if(a<=0) return; ctx.strokeStyle='rgba('+P.C.fg+','+(e[2]*a)+')';
+      ctx.beginPath(); ctx.moveTo(pts[e[0]].x,pts[e[0]].y); ctx.lineTo(pts[e[1]].x,pts[e[1]].y); ctx.stroke(); });
+    pts.forEach((p,i)=>{ const a=rev(i); if(a<=0) return; const hot=i===hotI;
+      ctx.fillStyle='rgba('+(hot?P.C.hi:P.C.fg)+','+((hot?1:.5)*a)+')'; ctx.beginPath(); ctx.arc(p.x,p.y,hot?5.5:p.r,0,6.283); ctx.fill();
+      if(hot){ ctx.strokeStyle='rgba('+P.C.hi+','+(.5*a)+')'; ctx.lineWidth=1; ctx.beginPath(); ctx.arc(p.x,p.y,15,0,6.283); ctx.stroke(); ctx.lineWidth=.8; } }); }};
+};
+
+
+/* red: los 26 centros en su lat/long real (DATOS.centros), como el mapa del dashboard.
+   Tamaño = pacientes esperados en 7 días; borde = tipo (hospital, SAR, SAPU); línea = hospital de referencia.
+   data-fx/fy = centro de la red en el escenario; data-alto = alto en px. El Hospital Regional (18-100) va en acento. */
+MOT.red=function(P){
+  const D=(window.DATOS&&DATOS.centros)||[], cv=P.cv;
+  const alto=+((cv&&cv.dataset.alto)||760);
+  const lats=D.map(c=>c.lat), lons=D.map(c=>c.lon);
+  const la0=(Math.max(...lats)+Math.min(...lats))/2, lo0=(Math.max(...lons)+Math.min(...lons))/2;
+  const ky=alto/(Math.max(...lats)-Math.min(...lats)), kx=ky*Math.cos(la0*Math.PI/180);
+  const pmax=Math.max(...D.map(c=>c.pac7));
+  const pts=D.map(c=>({x:P.fx+(c.lon-lo0)*kx, y:P.fy-(c.lat-la0)*ky, r:6+16*Math.sqrt(c.pac7/pmax), c}));
+  const idx={}; pts.forEach((p,i)=>idx[p.c.id]=i);
+  /* orden de aparición: primero los hospitales, después de norte a sur */
+  const ord=pts.map((p,i)=>i).sort((a,b)=>(pts[a].c.tipo==='Hospital'?0:1)-(pts[b].c.tipo==='Hospital'?0:1)||pts[a].y-pts[b].y);
+  const rk={}; ord.forEach((i,k)=>rk[i]=k);
+  /* rótulo de cada comuna, al costado de sus centros (izquierda si está al oeste de la red) */
+  const com={}; pts.forEach(p=>{ (com[p.c.comuna]=com[p.c.comuna]||[]).push(p); });
+  const rot=Object.keys(com).map(n=>{ const L=com[n], x=L.reduce((a,p)=>a+p.x,0)/L.length, y=L.reduce((a,p)=>a+p.y,0)/L.length;
+    const izq=x<P.fx-10, borde=izq?Math.min(...L.map(p=>p.x-p.r)):Math.max(...L.map(p=>p.x+p.r));
+    return {n, x:borde+(izq?-16:16), y, izq}; });
+  const BORDE={Hospital:[.92,2.2],SAR:[.62,1.5],SAPU:[.42,1.1]};
+  return {live:false, draw(ctx,t,rev){
+    ctx.lineWidth=1;
+    pts.forEach((p,i)=>{ const h=idx[p.c.hosp]; if(h==null||h===i) return; const a=Math.min(rev(rk[i]),rev(rk[h])); if(a<=0) return;
+      ctx.strokeStyle='rgba('+P.C.fg+','+(.26*a)+')'; ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(pts[h].x,pts[h].y); ctx.stroke(); });
+    ord.forEach(i=>{ const p=pts[i], a=rev(rk[i]); if(a<=0) return; const hot=p.c.id==='18-100', b=BORDE[p.c.tipo]||BORDE.SAPU;
+      const r=p.r*(.6+.4*a);
+      ctx.fillStyle='rgba('+(hot?P.C.hi:P.C.fg)+','+((hot?.92:.07)*a)+')'; ctx.beginPath(); ctx.arc(p.x,p.y,r,0,6.283); ctx.fill();
+      ctx.strokeStyle='rgba('+(hot?P.C.hi:P.C.fg)+','+(b[0]*a)+')'; ctx.lineWidth=b[1]; ctx.stroke();
+      if(hot){ ctx.strokeStyle='rgba('+P.C.hi+','+(.45*a)+')'; ctx.lineWidth=1; ctx.beginPath(); ctx.arc(p.x,p.y,r+9,0,6.283); ctx.stroke(); } });
+    ctx.font='11.5px FragmentMono, ui-monospace, monospace'; ctx.textBaseline='middle';
+    rot.forEach((q,k)=>{ const a=rev(D.length*.6+k); if(a<=0) return; ctx.fillStyle='rgba('+P.C.fg+','+(.5*a)+')';
+      ctx.textAlign=q.izq?'right':'left'; ctx.fillText(q.n.toUpperCase(),q.x,q.y); }); }};
+};
+
+/* barras: el perfil de una serie (CONFIG.tema.serie o un paseo con semilla); la última en acento */
+MOT.barras=function(P){
+  let S=P.serie; if(!S||!S.length){ const r=rng(P.seed*71+9); S=[]; let v=.45; for(let i=0;i<P.N;i++){ v=Math.max(.12,Math.min(1,v+(r()-.46)*.22)); S.push(v); } }
+  const mx=Math.max.apply(null,S), n=S.length, x0=P.fx-430, span=860, bw=span/n;
+  return {live:false, draw(ctx,t,rev){
+    for(let i=0;i<n;i++){ const a=rev(i); if(a<=0) continue; const h=S[i]/mx*600*a, x=x0+i*bw, hot=i===n-1;
+      ctx.fillStyle='rgba('+(hot?P.C.hi:P.C.fg)+','+(hot?1:.16)+')'; ctx.fillRect(x,900-h,bw*.56,h);
+      ctx.fillStyle='rgba('+(hot?P.C.hi:P.C.fg)+','+(hot?1:.55)+')'; ctx.fillRect(x,900-h,bw*.56,1.5); } }};
+};
+
+/* semitono: N columnas de puntos cuyo tamaño sigue un relieve; el mayor va en acento */
+MOT.semitono=function(P){
+  const r=rng(P.seed*53+1), hs=[{x:P.fx,y:P.fy,s:230,a:1},{x:P.fx+260*(r()-.3),y:P.fy+260,s:160,a:.7},{x:P.fx-240,y:P.fy-200*(r()+.2),s:140,a:.55}];
+  const x0=P.fx-430, span=860, step=Math.max(13,span/P.N), cols=Math.round(span/step), rows=Math.ceil(900/step)+1, D=[]; let top=null;
+  for(let c=0;c<cols;c++) for(let q=0;q<rows;q++){ const x=x0+(c+.5)*step, y=(q+.2)*step; let f=0;
+    hs.forEach(h=>{ const dx=x-h.x,dy=y-h.y; f+=h.a*Math.exp(-(dx*dx+dy*dy)/(2*h.s*h.s)); });
+    const d={x,y,f:Math.min(1,f),c}; D.push(d); if(!top||d.f>top.f) top=d; }
+  return {live:false, draw(ctx,t,rev){
+    D.forEach(d=>{ const a=rev(d.c*P.N/cols); if(a<=0||d.f<.04) return; const hot=d===top;
+      ctx.fillStyle='rgba('+(hot?P.C.hi:P.C.fg)+','+((hot?1:.1+.4*d.f)*a)+')';
+      ctx.beginPath(); ctx.arc(d.x,d.y,Math.max(.6,d.f*step*.46*a),0,6.283); ctx.fill(); }); }};
+};
+
+(function motivos(){
+  const all=[], T=CONFIG.tema, K=1.5;
+  document.querySelectorAll('canvas.motivo').forEach(cv=>{
+    const sec=slideOf(cv), ctx=cv.getContext('2d'); cv.width=1600*K; cv.height=900*K;
+    const name=MOT[cv.dataset.motivo||T.motivo]?(cv.dataset.motivo||T.motivo):'curvas';
+    const css=getComputedStyle(document.documentElement), v=k=>css.getPropertyValue(k).trim();
+    const deep=sec.classList.contains('deep'), dark=deep||sec.classList.contains('dark'), onA=sec.classList.contains('accent');
+    const P={ cv, N:Math.max(2,+(cv.dataset.n||T.n||30)), fx:+(cv.dataset.fx||1130), fy:+(cv.dataset.fy||400),
+      seed:+(cv.dataset.semilla||T.semilla||7), serie:T.serie,
+      desde:cv.dataset.desde!=null?+cv.dataset.desde:(cv.dataset.motivo?null:T.desde),
+      velos:(cv.dataset.velos||'').split(';').filter(Boolean).map(s=>s.split(',').map(Number)),
+      C:{ bg:onA?v('--acc-rgb'):deep?v('--ink-deep-rgb'):dark?v('--ink-rgb'):v('--paper-rgb'),
+          fg:(dark||onA)?v('--paper-rgb'):v('--ink-rgb'), hi:onA?v('--paper-rgb'):dark?v('--acc-br-rgb'):v('--acc-rgb') } };
+    const m=MOT[name](P), stp=Math.min(75,2400/P.N), dur=250+P.N*stp+800;
+    let raf=0,on=false,t0=0,tA=0,last=0;
+    function frame(now,fin){
+      const since=now-tA, rev=i=>{ if(fin) return 1; const x=Math.min(1,Math.max(0,(since-250-i*stp)/800)); return x*x*(3-2*x); };
+      ctx.setTransform(K,0,0,K,0,0); ctx.fillStyle='rgb('+P.C.bg+')'; ctx.fillRect(0,0,1600,900);
+      m.draw(ctx,fin&&reduce?0:(now-t0)/1000,rev);
+      P.velos.forEach(q=>{ const o=q[3]==null?.95:q[3], gr=ctx.createRadialGradient(q[0],q[1],0,q[0],q[1],q[2]);
+        gr.addColorStop(0,'rgba('+P.C.bg+','+o+')'); gr.addColorStop(.62,'rgba('+P.C.bg+','+(o*.86)+')'); gr.addColorStop(1,'rgba('+P.C.bg+',0)');
+        ctx.fillStyle=gr; ctx.fillRect(0,0,1600,900); });
+      if(m.over) m.over(ctx,rev);
+    }
+    function loop(now){ if(!on) return; const rv=now-tA<dur+200;
+      if(rv||(m.live&&now-last>48)){ last=now; frame(now,false); }
+      if(rv||m.live) raf=requestAnimationFrame(loop); }
+    onActive(sec,()=>{ on=true; if(!t0) t0=performance.now(); tA=performance.now(); cancelAnimationFrame(raf);
+      (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(()=>{ if(!on) return;
+        if(reduce) frame(performance.now(),true); else raf=requestAnimationFrame(loop); }); },
+      ()=>{ on=false; cancelAnimationFrame(raf); });
+    all.push(()=>frame(performance.now(),true));
+    frame(performance.now(),true);          /* estado final desde el inicio: sirve para imprimir sin haber pasado por la lámina */
+  });
+  addEventListener('beforeprint',()=>all.forEach(f=>f()));
+})();
+
+/* ── pegar aquí los módulos propios o los de /presentacion-editorial (references/interactivos.md):
+      tienen disponibles onActive(sec,enter,leave), slideOf(el), fmtCL(v,dec), reduce y CONFIG ── */
+
+
+/* ═══════════════ GRÁFICOS DEL PROYECTO (datos reales: window.DATOS de exportar_datos.py) ═══════════════ */
+const UG={ NS:'http://www.w3.org/2000/svg',
+  el(t,a,p){ const e=document.createElementNS(UG.NS,t); for(const k in a) e.setAttribute(k,a[k]); if(p) p.appendChild(e); return e; },
+  txt(p,x,y,s,a){ const e=UG.el('text',Object.assign({x,y},a||{}),p); e.textContent=s; return e; },
+  SEM:{rojo:'#C62828',amarillo:'#E0A100',verde:'#2E7D32',sin_linea:'#9AA0A6'}   /* semáforo fijo del dashboard (estilo.py) */
+};
+(function tri(){
+  const D=window.DATOS; if(!D) return;
+  /* 01 · un centro: real + pronóstico con banda */
+  (function(){ const sv=document.getElementById('ugTri1'); if(!sv) return; const T=D.tri_centro;
+    const R=T.real, n=R.length, H=T.pred.length, W=400, h0=150, x=i=>8+i*(W-16)/(n+H-1);
+    const mx=Math.max(...R,...T.p90)*1.05, mn=Math.min(...R,...T.p10)*.9, y=v=>h0-(v-mn)/(mx-mn)*(h0-14);
+    let band='M'+x(n)+','+y(T.p90[0]); T.p90.forEach((v,i)=>band+=' L'+x(n+i)+','+y(v)); for(let i=H-1;i>=0;i--) band+=' L'+x(n+i)+','+y(T.p10[i]);
+    UG.el('path',{d:band+'Z',fill:'var(--acc)',opacity:.16},sv);
+    UG.el('line',{x1:x(n-.5),x2:x(n-.5),y1:6,y2:h0+4,stroke:'currentColor','stroke-opacity':.35,'stroke-dasharray':'3 3'},sv);
+    UG.el('polyline',{points:R.map((v,i)=>x(i)+','+y(v)).join(' '),fill:'none',stroke:'currentColor','stroke-width':1.6},sv);
+    UG.el('polyline',{points:[[n-1,R[n-1]]].concat(T.pred.map((v,i)=>[n+i,v])).map(q=>x(q[0])+','+y(q[1])).join(' '),fill:'none',stroke:'var(--acc)','stroke-width':2.4},sv);
+    UG.txt(sv,x(n-.5)-6,166,'real',{'text-anchor':'end'}); UG.txt(sv,x(n-.5)+6,166,'14 días',{fill:'var(--acc)'});
+  })();
+  /* 02 · semáforo OMS: una fila por año, un cuadro por semana */
+  (function(){ const sv=document.getElementById('ugTri2'); if(!sv) return; const T=D.tri_oms, s=6.2, g=1.1;
+    const anios=[...new Set(T.anio)];
+    anios.forEach((a,f)=>{ const yy=18+f*44; UG.txt(sv,0,yy+s*2+4,String(a)); let j=0;
+      T.anio.forEach((b,i)=>{ if(b!==a) return;
+        UG.el('rect',{x:42+j*(s+g),y:yy,width:s,height:s*3,fill:UG.SEM[T.color[i]]||UG.SEM.sin_linea},sv); j++; }); });
+    const c=T.cuenta; let xx=42;
+    [['verde','verde'],['amarillo','amarillo'],['rojo','rojo']].forEach(q=>{ UG.el('rect',{x:xx,y:128,width:9,height:9,fill:UG.SEM[q[0]]},sv);
+      UG.txt(sv,xx+14,137,(c[q[0]]||0)+' '+q[1]); xx+=110; });
+  })();
+  /* 03 · calendario: 52 barras con el índice típico de cada semana */
+  (function(){ const sv=document.getElementById('ugTri3'); if(!sv) return; const T=D.tri_cal, n=T.indice.length, W=400, h0=132;
+    const mn=Math.min(...T.indice)-.03, mx=Math.max(...T.indice), bw=(W-8)/n;
+    T.indice.forEach((v,i)=>{ const m=T.marca[i], hh=(v-mn)/(mx-mn)*(h0-12)+2;
+      UG.el('rect',{x:4+i*bw,y:h0-hh,width:bw*.72,height:hh,fill:m==='de riesgo'?'var(--acc)':'currentColor','fill-opacity':m==='de riesgo'?1:m==='tranquila'?.14:.32},sv); });
+    [['ene',0],['abr',13],['jul',26],['oct',39]].forEach(q=>UG.txt(sv,4+q[1]*bw,h0+18,q[0]));
+  })();
+})();
+
+
+(function datos(){
+  const D=window.DATOS; if(!D||!D.mosaico) return; const M=D.mosaico;
+  /* 5 · minigráfico de 10 años y los 26 puntos */
+  (function(){ const sv=document.getElementById('ugSpark'); if(!sv) return; const S=M.semanal, n=S.length, mx=Math.max(...S);
+    UG.el('polyline',{points:S.map((v,i)=>(i/(n-1)*500).toFixed(1)+','+(116-v/mx*110).toFixed(1)).join(' '),fill:'none',stroke:'currentColor','stroke-width':1.4,'vector-effect':'non-scaling-stroke'},sv); })();
+  (function(){ const el=document.getElementById('ugPts'); if(!el) return; const T=M.tipos;
+    el.innerHTML='<i class="h"></i>'.repeat(T.Hospital)+'<i class="r"></i>'.repeat(T.SAR)+'<i></i>'.repeat(T.SAPU); })();
+  /* 6 · serie semanal con el área respiratoria */
+  (function(){ const sv=document.getElementById('ugSerie'); if(!sv) return;
+    const S=M.semanal, R=M.semanal_resp, n=S.length, W=1040, top=12, h0=420, x0=58;
+    const d0=new Date(M.semanal_desde+'T00:00:00'), dia=86400000, fin=new Date('2026-09-27T00:00:00');
+    const tx=t=>x0+(t-d0)/(fin-d0)*(W-x0), fecha=i=>new Date(d0.getTime()+i*7*dia), mx=32000, y=v=>h0-v/mx*(h0-top);
+    [10000,20000,30000].forEach(v=>{ UG.el('line',{x1:x0,x2:W,y1:y(v),y2:y(v),stroke:'currentColor','stroke-opacity':.1},sv);
+      UG.txt(sv,x0-10,y(v)+4,(v/1000)+'.000',{'text-anchor':'end'}); });
+    const band=(a,b,txt)=>{ const xa=tx(new Date(a+'T00:00:00')), xb=tx(new Date(b+'T00:00:00'));
+      UG.el('rect',{x:xa,y:top,width:xb-xa,height:h0-top,fill:'currentColor','fill-opacity':.06},sv); UG.txt(sv,(xa+xb)/2,top+16,txt,{'text-anchor':'middle'}); };
+    band('2020-03-24','2022-01-04','pandemia'); band('2026-07-06','2026-09-27','test');
+    let area='M'+tx(fecha(0))+','+h0; R.forEach((v,i)=>area+=' L'+tx(fecha(i)).toFixed(1)+','+y(v).toFixed(1)); area+=' L'+tx(fecha(n-1))+','+h0+'Z';
+    UG.el('path',{d:area,fill:'var(--acc)','fill-opacity':.55},sv);
+    UG.el('polyline',{points:S.map((v,i)=>tx(fecha(i)).toFixed(1)+','+y(v).toFixed(1)).join(' '),fill:'none',stroke:'currentColor','stroke-width':1.7},sv);
+    for(let a=2017;a<=2026;a++){ const xa=tx(new Date(a+'-01-01T00:00:00'));
+      UG.el('line',{x1:xa,x2:xa,y1:h0,y2:h0+6,stroke:'currentColor','stroke-opacity':.4},sv);
+      const xm=tx(new Date(a+'-07-01T00:00:00')); if(xm<W) UG.txt(sv,xm,h0+22,String(a),{'text-anchor':'middle'}); }
+    /* rótulo de la caída: semana más baja de 2020 */
+    { let bi=0,bv=1e9; S.forEach((v,i)=>{ const f=fecha(i); if(f.getFullYear()===2020&&v<bv){ bv=v; bi=i; } });
+      const cx=tx(fecha(bi)), cy=y(bv); UG.el('line',{x1:cx+6,y1:cy+4,x2:cx+40,y2:cy+34,stroke:'currentColor','stroke-opacity':.55},sv);
+      UG.txt(sv,cx+44,cy+38,'mar 2020: la red baja a un tercio',{fill:'currentColor','font-size':12,class:'halo'}); }
+    /* dos peaks por año normal: la semana más alta de mar–jun y de ago–nov */
+    for(let a=2017;a<=2026;a++){ if(a===2020||a===2021) continue;
+      [[2,5],[7,10]].forEach(mm=>{ let best=-1,bi=-1; S.forEach((v,i)=>{ const f=fecha(i); if(f.getFullYear()===a&&f.getMonth()>=mm[0]&&f.getMonth()<=mm[1]&&v>best){ best=v; bi=i; } });
+        if(bi>=0){ UG.el('circle',{cx:tx(fecha(bi)),cy:y(best),r:4.5,fill:'var(--paper)',stroke:'currentColor','stroke-width':1.6},sv); } }); }
+  })();
+})();
+
+
+(function modelo(){
+  const D=window.DATOS; if(!D) return;
+  /* 7 · barras A y B a escala de tiempo */
+  (function(){ const sv=document.getElementById('ugAB'); if(!sv) return;
+    const t0=new Date('2017-01-01').getTime(), t1=new Date('2026-09-28').getTime(), x0=210, W=1384, tx=d=>x0+(new Date(d).getTime()-t0)/(t1-t0)*(W-x0);
+    const fila=(yy,nombre,sub,tramos)=>{ UG.txt(sv,0,yy+30,nombre,{class:'t-m'}); UG.txt(sv,0,yy+52,sub);
+      tramos.forEach(q=>{ const a=tx(q[0]), b=tx(q[1]); UG.el('rect',{x:a,y:yy,width:b-a,height:56,fill:q[2],'fill-opacity':q[3]},sv);
+        if(q[4]) UG.txt(sv,a+12,yy+34,q[4],{class:q[5]}); }); };
+    fila(10,'Modelo A','mide el error',[['2017-01-01','2024-12-31','var(--ink)',1,'aprende 2017 – 2024','t-b'],['2025-01-01','2026-07-05','var(--acc)',.3,'valida 18 meses','']]);
+    fila(96,'Modelo B','el del tablero',[['2017-01-01','2026-07-05','var(--ink)',1,'aprende 2017 – 5 jul 2026','t-b'],['2026-07-06','2026-09-27','var(--acc)',1,'','']]);
+    UG.txt(sv,W,96+86,'test: 12 semanas',{fill:'var(--acc)','text-anchor':'end'});
+    for(let a=2017;a<=2026;a++){ const xa=tx(a+'-01-01'); UG.el('line',{x1:xa,x2:xa,y1:168,y2:176,stroke:'currentColor','stroke-opacity':.4},sv);
+      const xm=tx(a+'-07-01'); UG.txt(sv,xm,230,String(a),{'text-anchor':'middle'}); }
+    UG.el('line',{x1:x0,x2:W,y1:168,y2:168,stroke:'currentColor','stroke-opacity':.3},sv);
+    [['2024-12-31','31-12-2024'],['2026-07-05','05-07-2026']].forEach(q=>{ const xa=tx(q[0]); UG.el('line',{x1:xa,x2:xa,y1:2,y2:162,stroke:'currentColor','stroke-opacity':.5,'stroke-dasharray':'3 3'},sv); });
+  })();
+  /* 7 · esquema: 112 días → GRU → 14 días */
+  (function(){ const sv=document.getElementById('ugGRU'); if(!sv) return; const r=[];
+    let sd=7; const rnd=()=>{ sd=(sd*1664525+1013904223)>>>0; return sd/4294967296; };
+    for(let i=0;i<112;i++){ const v=.55+.25*Math.sin(i/7*2*Math.PI)+.15*rnd(); UG.el('rect',{x:i*3.1,y:110-v*70,width:2.1,height:v*70,fill:'currentColor','fill-opacity':.35},sv); }
+    UG.txt(sv,0,135,'112 días de cada centro'); UG.txt(sv,0,150,'+ calendario, feriados, régimen');
+    UG.el('path',{d:'M356 75 L392 75',stroke:'currentColor','stroke-width':1.4,'marker-end':''},sv); UG.el('path',{d:'M386 69 L394 75 L386 81',fill:'none',stroke:'currentColor','stroke-width':1.4},sv);
+    UG.el('rect',{x:402,y:34,width:150,height:82,fill:'var(--ink)'},sv); UG.txt(sv,477,84,'GRU',{class:'t-g','text-anchor':'middle'});
+    UG.el('path',{d:'M562 75 L598 75',stroke:'currentColor','stroke-width':1.4},sv); UG.el('path',{d:'M592 69 L600 75 L592 81',fill:'none',stroke:'currentColor','stroke-width':1.4},sv);
+    for(let i=0;i<14;i++){ const v=.55+.25*Math.sin((112+i)/7*2*Math.PI); UG.el('rect',{x:612+i*14.5,y:110-v*70,width:10,height:v*70,fill:'var(--acc)'},sv); }
+    UG.txt(sv,612,135,'14 días, de una vez',{fill:'var(--acc)'});
+  })();
+  /* 8 · comparador: la misma curva real en las dos capas; baseline en A, GRU en B */
+  (function(){ const C0=D.comparador; if(!C0) return;
+    const mm=a=>a.map((v,i)=>{ const w=a.slice(Math.max(0,i-3),i+4); return w.reduce((p,q)=>p+q,0)/w.length; });
+    const C=Object.assign({},C0,{y:mm(C0.y),gru:mm(C0.gru),base:mm(C0.base)}), n=C.y.length, W=1000, h0=298, top=20;
+    const all=C.y.concat(C.gru,C.base), mx=Math.max(...all)*1.03, mn=Math.min(...all)*.95, x=i=>i/(n-1)*W, y=v=>h0-(v-mn)/(mx-mn)*(h0-top);
+    const linea=(sv,arr,col,w,extra)=>UG.el('polyline',Object.assign({points:arr.map((v,i)=>x(i).toFixed(1)+','+y(v).toFixed(1)).join(' '),fill:'none',stroke:col,'stroke-width':w,'vector-effect':'non-scaling-stroke'},extra||{}),sv);
+    const d0=new Date(C.desde+'T00:00:00');
+    [['ugCmpA',C.base,'var(--mid)',1.6,{'stroke-dasharray':'5 4'},C.wape_red_h.base],['ugCmpB',C.gru,'var(--acc-pale)',2.2,{},C.wape_red_h.gru]].forEach(q=>{
+      const sv=document.getElementById(q[0]); if(!sv) return;
+      C0.y.forEach((v,i)=>{ if(v>C.p90_red) UG.el('rect',{x:x(i)-1.2,y:h0+4,width:2.4,height:9,fill:'var(--hl)'},sv); });
+      for(let m=0;m<19;m+=3){ const f=new Date(d0.getFullYear(),d0.getMonth()+m,1), i=Math.round((f-d0)/86400000); if(i<0||i>=n) continue;
+        UG.el('line',{x1:x(i),x2:x(i),y1:top,y2:h0,stroke:'currentColor','stroke-opacity':.1},sv); }
+      linea(sv,C.y,'currentColor',1.3,{'stroke-opacity':.75});
+      linea(sv,q[1],q[2],q[3],q[4]);
+    });
+    /* rótulos de meses, en HTML para que no se deformen */
+    ['ugCmpA','ugCmpB'].forEach(id=>{ const sv=document.getElementById(id); if(!sv) return; const box=sv.parentNode;
+      const lab=document.createElement('div'); lab.className='ug-mes';
+      ['ene 25','abr','jul','oct','ene 26','abr','jul'].forEach((t,k)=>{ const s=document.createElement('span'); s.textContent=t;
+        const f=new Date(2025,k*3,1), i=Math.round((f-d0)/86400000); s.style.left=(x(Math.max(0,i))/W*100)+'%'; lab.appendChild(s); });
+      box.appendChild(lab); });
+  })();
+})();
+
+
+(function p9(){ const D=window.DATOS, sv=document.getElementById('ugP9'); if(!D||!sv||!D.pendiente) return;
+  const P=D.pendiente, xa=372, xb=700, top=78, bot=440, mn=9.5, mx=17.5, y=v=>bot-(v-mn)/(mx-mn)*(bot-top), f=v=>v.toFixed(1).replace('.',',')+' %';
+  [10,12,14,16].forEach(v=>{ UG.el('line',{x1:xa,x2:xb,y1:y(v),y2:y(v),stroke:'currentColor','stroke-opacity':.08},sv); UG.txt(sv,(xa+xb)/2,y(v)-6,v+' %',{class:'esc','text-anchor':'middle'}); });
+  [[xa,'Validación','2025 – jul 2026 · modelo A'],[xb,'Test','jul – sep 2026 · modelo B']].forEach(q=>{
+    UG.el('line',{x1:q[0],x2:q[0],y1:top-14,y2:bot+10,stroke:'currentColor','stroke-opacity':.28},sv);
+    UG.txt(sv,q[0],22,q[1],{class:'ax','text-anchor':'middle'}); UG.txt(sv,q[0],44,q[2],{class:'sub','text-anchor':'middle'}); });
+  /* separa rótulos que chocan */
+  const lugar=k=>{ const a=P.map((d,i)=>({i,y:y(d[k])})).sort((p,q)=>p.y-q.y); for(let j=1;j<a.length;j++) if(a[j].y-a[j-1].y<30) a[j].y=a[j-1].y+30;
+    const o=[]; a.forEach(p=>o[p.i]=p.y); return o; };
+  const la=lugar('a'), lb=lugar('b');
+  P.slice().map((d,i)=>[d,i]).sort((p,q)=>(p[0].hi?1:0)-(q[0].hi?1:0)).forEach(([d,i],k)=>{
+    const g=UG.el('g',{class:d.hi?'hi':''},sv), col=d.hi?'var(--hl)':'currentColor';
+    const ln=UG.el('path',{d:'M'+xa+' '+y(d.a).toFixed(1)+'L'+xb+' '+y(d.b).toFixed(1),fill:'none',stroke:col,'stroke-opacity':d.hi?1:.35,'stroke-width':d.hi?4:2,
+      pathLength:1,'stroke-dasharray':1,'stroke-dashoffset':1,'data-a':'draw',style:'--d:'+(.4+k*.15).toFixed(2)+'s'},g);
+    [[xa,d.a],[xb,d.b]].forEach(q=>UG.el('circle',{cx:q[0],cy:y(q[1]),r:d.hi?8:6,fill:d.hi?'var(--hl)':'var(--paper)',stroke:col,'stroke-opacity':d.hi?1:.5,'stroke-width':2},g));
+    const t1=UG.txt(g,xa-20,la[i]+7,d.n,{'text-anchor':'end'}); UG.el('tspan',{class:'v',dx:12},t1).textContent=f(d.a);
+    const t2=UG.txt(g,xb+20,lb[i]+7,''); UG.el('tspan',{class:'v'},t2).textContent=f(d.b); if(d.hi) UG.el('tspan',{dx:12},t2).textContent=d.n;
+  });
+})();
+
+
+/* 9 · qué mira la GRU: DATOS.interpretacion (exportar_datos.py ← notas/interpretacion_gru/salidas) */
+(function mira(){ const I=window.DATOS&&DATOS.interpretacion; if(!I) return;
+  const f1=v=>'+'+v.toFixed(1).replace('.',','), f2=v=>v.toFixed(2).replace('.',','), pc=v=>v.toFixed(1).replace('.',',')+' %';
+  /* paso 1 · dos barras por dato: todos los días (gris) y días peak (acento) */
+  (function(){ const sv=document.getElementById('ugImp'); if(!sv) return;
+    const G=I.grupos, xl=212, xr=840, fila=46, bh=16, mx=Math.max(...G.map(g=>Math.max(g.todos,g.peak))), x=v=>xl+v/mx*(xr-xl);
+    UG.el('line',{x1:xl,x2:xl,y1:0,y2:G.length*fila,stroke:'currentColor','stroke-opacity':.35},sv);
+    G.forEach((g,i)=>{ const y0=4+i*fila;
+      UG.txt(sv,0,y0+bh+6,g.n,{class:'nm'});
+      UG.el('rect',{x:xl,y:y0,width:Math.max(1.5,x(g.todos)-xl),height:bh,fill:'currentColor','fill-opacity':.3},sv);
+      UG.el('rect',{x:xl,y:y0+bh+3,width:Math.max(1.5,x(g.peak)-xl),height:bh,fill:'var(--hl)'},sv);
+      UG.txt(sv,x(g.todos)+8,y0+bh-3,f1(g.todos));
+      UG.txt(sv,x(g.peak)+8,y0+2*bh+1,f1(g.peak),{class:'hi'}); });
+    const nota=document.getElementById('ugImpNota'), R=I.resto.map((n,k)=>k?n.toLowerCase():n);
+    if(nota) nota.textContent='Error sin desordenar: '+pc(I.base.todos)+' todos los días y '+pc(I.base.peak)+' en peaks. '+
+      R.slice(0,-1).join(', ')+' y '+R[R.length-1]+': '+f1(I.resto_max)+' o menos.';
+  })();
+  /* paso 2 · la ventana de 112 días en 4 bloques de 28; la opacidad sigue al aumento del error (sin alturas inventadas) */
+  (function(){ const sv=document.getElementById('ugVent'); if(!sv) return;
+    const B=I.bloques, W=500, gap=8, paso=(W-3*gap)/112, top=28, alto=50, ancho=paso*.62, mx=Math.max(...B.map(b=>b.todos));
+    const x=i=>i*paso+Math.floor(i/28)*gap;
+    UG.txt(sv,0,14,'hace 111 días'); UG.txt(sv,W,14,'día t',{'text-anchor':'end',class:'hi'});
+    B.forEach((b,k)=>{ const ult=b.todos===mx, op=ult?1:.12+.88*b.todos/mx, d=b.dias.split('–').map(Number);
+      for(let i=k*28;i<(k+1)*28;i++) UG.el('rect',{x:x(i),y:top,width:ancho,height:alto,fill:ult?'var(--hl)':'currentColor','fill-opacity':op},sv);
+      const cx=(x(k*28)+x(k*28+27)+ancho)/2, rot=d[1]===112?'últimos 28 días':'hace '+(112-d[1])+'–'+(112-d[0])+' días';
+      UG.txt(sv,cx,top+alto+24,f1(b.todos),{'text-anchor':'middle',class:ult?'v hi':'v'});
+      UG.txt(sv,cx,top+alto+42,rot,{'text-anchor':'middle',class:'rot'}); });
+    const pk=B[B.length-1].peak, otros=Math.max(...B.slice(0,-1).map(b=>b.peak));
+    UG.txt(sv,0,146,'En días peak, el último mes: '+f1(pk)+'; los anteriores, '+f1(otros)+' o menos.');
+  })();
+  /* paso 3 · compuerta z por tramo (capa 2 en grande, capa 1 en la nota) */
+  (function(){ const el=document.getElementById('ugZ'), nota=document.getElementById('ugZNota'); if(!el) return;
+    const Z2=I.z.capa2, Z1=I.z.capa1, T=[['previo','14 días antes'],['peak','En el peak'],['resto','Resto']];
+    el.innerHTML=T.map(t=>'<div><span>'+t[1]+'</span><b>'+f2(Z2[t[0]])+'</b></div>').join('');
+    const N=I.neuronas;
+    if(nota) nota.textContent='z de la capa 2, media de '+N.total+' neuronas: 1 = conserva, 0 = reemplaza. En el peak, '+N.cambian+
+      ' de ellas mueven su z más de '+f2(N.umbral)+': '+N.suben+' suben, '+N.bajan+' bajan. Capa 1: '+
+      T.map(t=>f2(Z1[t[0]])).join(' · ')+'.';
+  })();
+})();
+
+
+go(Math.max(0,(parseInt(location.hash.slice(1))||1)-1));
+})();
+</script>
+</body>
+</html>

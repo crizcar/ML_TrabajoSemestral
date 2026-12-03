@@ -1,0 +1,186 @@
+numero,deficiencia,serie,ambito,caso,metrica,valor,detalle
+1,Rezago,total,red,Ómicron: alza,no_detectado,,sin semana en color dentro del evento
+1,Rezago,total,red,Señal respiratoria 0–4 (nombre por definir) 2020,no_detectado,,sin semana en color dentro del evento
+1,Rezago,total,red,Señal respiratoria 0–4 (nombre por definir) 2021,no_detectado,,sin semana en color dentro del evento
+1,Rezago,total,red,Señal respiratoria 0–4 (nombre por definir) 2022,dias_desde_inicio_hasta_conocer_la_alerta,5,primera semana en color: 2022-03-14 (amarillo)
+1,Rezago,total,red,Señal respiratoria 0–4 (nombre por definir) 2022,dias_del_corredor_diario,-21.0,primera alerta del corredor de conteos (salidas/corredor/eventos_corredor.csv)
+1,Rezago,total,red,Señal respiratoria 0–4 (nombre por definir) 2022,diferencia_dias_oms_menos_corredor,26,
+1,Rezago,total,red,Señal respiratoria 0–4 (nombre por definir) 2023,dias_desde_inicio_hasta_conocer_la_alerta,8,primera semana en color: 2023-03-13 (amarillo)
+1,Rezago,total,red,Señal respiratoria 0–4 (nombre por definir) 2023,dias_del_corredor_diario,6.0,primera alerta del corredor de conteos (salidas/corredor/eventos_corredor.csv)
+1,Rezago,total,red,Señal respiratoria 0–4 (nombre por definir) 2023,diferencia_dias_oms_menos_corredor,2,
+1,Rezago,total,red,Señal respiratoria 0–4 (nombre por definir) 2024,dias_desde_inicio_hasta_conocer_la_alerta,5,primera semana en color: 2024-03-11 (amarillo)
+1,Rezago,total,red,Señal respiratoria 0–4 (nombre por definir) 2024,dias_del_corredor_diario,35.0,primera alerta del corredor de conteos (salidas/corredor/eventos_corredor.csv)
+1,Rezago,total,red,Señal respiratoria 0–4 (nombre por definir) 2024,diferencia_dias_oms_menos_corredor,-30,
+1,Rezago,total,red,Señal respiratoria 0–4 (nombre por definir) 2025,dias_desde_inicio_hasta_conocer_la_alerta,11,primera semana en color: 2025-03-17 (amarillo)
+1,Rezago,total,red,Señal respiratoria 0–4 (nombre por definir) 2025,dias_del_corredor_diario,13.0,primera alerta del corredor de conteos (salidas/corredor/eventos_corredor.csv)
+1,Rezago,total,red,Señal respiratoria 0–4 (nombre por definir) 2025,diferencia_dias_oms_menos_corredor,-2,
+1,Rezago,total,red,Señal respiratoria 0–4 (nombre por definir) 2026,dias_desde_inicio_hasta_conocer_la_alerta,11,primera semana en color: 2026-03-16 (amarillo)
+1,Rezago,total,red,Señal respiratoria 0–4 (nombre por definir) 2026,dias_del_corredor_diario,,primera alerta del corredor de conteos (salidas/corredor/eventos_corredor.csv)
+1,Rezago,total,red,promedio,diferencia_dias_oms_menos_corredor,-1.0,solo eventos que las dos reglas detectaron
+1,Rezago,resp_0_4,red,Ómicron: alza,no_detectado,,sin semana en color dentro del evento
+1,Rezago,resp_0_4,red,Señal respiratoria 0–4 (nombre por definir) 2020,no_detectado,,sin semana en color dentro del evento
+1,Rezago,resp_0_4,red,Señal respiratoria 0–4 (nombre por definir) 2021,no_detectado,,sin semana en color dentro del evento
+1,Rezago,resp_0_4,red,Señal respiratoria 0–4 (nombre por definir) 2022,dias_desde_inicio_hasta_conocer_la_alerta,61,primera semana en color: 2022-05-09 (amarillo)
+1,Rezago,resp_0_4,red,Señal respiratoria 0–4 (nombre por definir) 2022,dias_del_corredor_diario,35.0,primera alerta del corredor de conteos (salidas/corredor/eventos_corredor.csv)
+1,Rezago,resp_0_4,red,Señal respiratoria 0–4 (nombre por definir) 2022,diferencia_dias_oms_menos_corredor,26,
+1,Rezago,resp_0_4,red,Señal respiratoria 0–4 (nombre por definir) 2023,dias_desde_inicio_hasta_conocer_la_alerta,57,primera semana en color: 2023-05-01 (rojo)
+1,Rezago,resp_0_4,red,Señal respiratoria 0–4 (nombre por definir) 2023,dias_del_corredor_diario,29.0,primera alerta del corredor de conteos (salidas/corredor/eventos_corredor.csv)
+1,Rezago,resp_0_4,red,Señal respiratoria 0–4 (nombre por definir) 2023,diferencia_dias_oms_menos_corredor,28,
+1,Rezago,resp_0_4,red,Señal respiratoria 0–4 (nombre por definir) 2024,no_detectado,,sin semana en color dentro del evento
+1,Rezago,resp_0_4,red,Señal respiratoria 0–4 (nombre por definir) 2025,no_detectado,,sin semana en color dentro del evento
+1,Rezago,resp_0_4,red,Señal respiratoria 0–4 (nombre por definir) 2026,no_detectado,,sin semana en color dentro del evento
+1,Rezago,resp_0_4,red,promedio,diferencia_dias_oms_menos_corredor,27.0,solo eventos que las dos reglas detectaron
+2,Pocas temporadas limpias,total,red,2019,n_temporadas,2,"temporadas: 2017,2018"
+2,Pocas temporadas limpias,total,red,2020,n_temporadas,3,"temporadas: 2017,2018,2019"
+2,Pocas temporadas limpias,total,red,2021,n_temporadas,3,"temporadas: 2017,2018,2019"
+2,Pocas temporadas limpias,total,red,2022,n_temporadas,3,"temporadas: 2017,2018,2019"
+2,Pocas temporadas limpias,total,red,2023,n_temporadas,3,"temporadas: 2017,2018,2019"
+2,Pocas temporadas limpias,total,red,2024,n_temporadas,4,"temporadas: 2017,2018,2019,2023"
+2,Pocas temporadas limpias,total,red,2025,n_temporadas,5,"temporadas: 2017,2018,2019,2023,2024"
+2,Pocas temporadas limpias,total,red,2026,n_temporadas,6,"temporadas: 2017,2018,2019,2023,2024,2025"
+2,Pocas temporadas limpias,total,red,2025,pct_diferencia_media_umbral_3_vs_5,8.3,"3 = [2019, 2023, 2024], 5 = [2017, 2018, 2019, 2023, 2024]"
+2,Pocas temporadas limpias,total,red,2025,pct_diferencia_maxima_umbral_3_vs_5,28.2,semana 29
+2,Pocas temporadas limpias,total,red,2025,pct_semanas_con_color_distinto_3_vs_5,53.8,
+2,Pocas temporadas limpias,total,red,2026,pct_diferencia_media_umbral_3_vs_5,10.4,"3 = [2023, 2024, 2025], 5 = [2018, 2019, 2023, 2024, 2025]"
+2,Pocas temporadas limpias,total,red,2026,pct_diferencia_maxima_umbral_3_vs_5,25.2,semana 2
+2,Pocas temporadas limpias,total,red,2026,pct_semanas_con_color_distinto_3_vs_5,22.2,
+2,Pocas temporadas limpias,resp_0_4,red,2019,n_temporadas,2,"temporadas: 2017,2018"
+2,Pocas temporadas limpias,resp_0_4,red,2020,n_temporadas,3,"temporadas: 2017,2018,2019"
+2,Pocas temporadas limpias,resp_0_4,red,2021,n_temporadas,3,"temporadas: 2017,2018,2019"
+2,Pocas temporadas limpias,resp_0_4,red,2022,n_temporadas,3,"temporadas: 2017,2018,2019"
+2,Pocas temporadas limpias,resp_0_4,red,2023,n_temporadas,3,"temporadas: 2017,2018,2019"
+2,Pocas temporadas limpias,resp_0_4,red,2024,n_temporadas,4,"temporadas: 2017,2018,2019,2023"
+2,Pocas temporadas limpias,resp_0_4,red,2025,n_temporadas,5,"temporadas: 2017,2018,2019,2023,2024"
+2,Pocas temporadas limpias,resp_0_4,red,2026,n_temporadas,6,"temporadas: 2017,2018,2019,2023,2024,2025"
+2,Pocas temporadas limpias,resp_0_4,red,2025,pct_diferencia_media_umbral_3_vs_5,14.8,"3 = [2019, 2023, 2024], 5 = [2017, 2018, 2019, 2023, 2024]"
+2,Pocas temporadas limpias,resp_0_4,red,2025,pct_diferencia_maxima_umbral_3_vs_5,42.5,semana 44
+2,Pocas temporadas limpias,resp_0_4,red,2025,pct_semanas_con_color_distinto_3_vs_5,32.7,
+2,Pocas temporadas limpias,resp_0_4,red,2026,pct_diferencia_media_umbral_3_vs_5,30.0,"3 = [2023, 2024, 2025], 5 = [2018, 2019, 2023, 2024, 2025]"
+2,Pocas temporadas limpias,resp_0_4,red,2026,pct_diferencia_maxima_umbral_3_vs_5,66.8,semana 13
+2,Pocas temporadas limpias,resp_0_4,red,2026,pct_semanas_con_color_distinto_3_vs_5,11.1,
+3,Alineación por peak,total,red,2017,semana_del_peak,38,fecha 18-09-2017
+3,Alineación por peak,total,red,2017,mes_del_peak,septiembre,valor 30158
+3,Alineación por peak,total,red,2018,semana_del_peak,25,fecha 18-06-2018
+3,Alineación por peak,total,red,2018,mes_del_peak,junio,valor 28327
+3,Alineación por peak,total,red,2019,semana_del_peak,34,fecha 19-08-2019
+3,Alineación por peak,total,red,2019,mes_del_peak,agosto,valor 28961
+3,Alineación por peak,total,red,2020,semana_del_peak,11,fecha 09-03-2020
+3,Alineación por peak,total,red,2020,mes_del_peak,marzo,valor 23104
+3,Alineación por peak,total,red,2021,semana_del_peak,46,fecha 15-11-2021
+3,Alineación por peak,total,red,2021,mes_del_peak,noviembre,valor 21600
+3,Alineación por peak,total,red,2022,semana_del_peak,42,fecha 17-10-2022
+3,Alineación por peak,total,red,2022,mes_del_peak,octubre,valor 29354
+3,Alineación por peak,total,red,2023,semana_del_peak,18,fecha 01-05-2023
+3,Alineación por peak,total,red,2023,mes_del_peak,mayo,valor 28953
+3,Alineación por peak,total,red,2024,semana_del_peak,17,fecha 22-04-2024
+3,Alineación por peak,total,red,2024,mes_del_peak,abril,valor 27130
+3,Alineación por peak,total,red,2025,semana_del_peak,43,fecha 20-10-2025
+3,Alineación por peak,total,red,2025,mes_del_peak,octubre,valor 26874
+3,Alineación por peak,total,red,2026,semana_del_peak,24,fecha 08-06-2026
+3,Alineación por peak,total,red,2026,mes_del_peak,junio,valor 25506
+3,Alineación por peak,total,red,2019,sin_semana_objetivo,,menos de 3 temporadas
+3,Alineación por peak,total,red,2020,semana_objetivo,34,"peaks: 2017:38,2018:25,2019:34"
+3,Alineación por peak,total,red,2021,semana_objetivo,34,"peaks: 2017:38,2018:25,2019:34"
+3,Alineación por peak,total,red,2022,semana_objetivo,34,"peaks: 2017:38,2018:25,2019:34"
+3,Alineación por peak,total,red,2023,semana_objetivo,34,"peaks: 2017:38,2018:25,2019:34"
+3,Alineación por peak,total,red,2024,semana_objetivo,30,"peaks: 2017:38,2018:25,2019:34,2023:18"
+3,Alineación por peak,total,red,2025,semana_objetivo,25,"peaks: 2017:38,2018:25,2019:34,2023:18,2024:17"
+3,Alineación por peak,total,red,2026,semana_objetivo,30,"peaks: 2017:38,2018:25,2019:34,2023:18,2024:17,2025:43"
+3,Alineación por peak,resp_0_4,red,2017,semana_del_peak,26,fecha 26-06-2017
+3,Alineación por peak,resp_0_4,red,2017,mes_del_peak,junio,valor 3226
+3,Alineación por peak,resp_0_4,red,2018,semana_del_peak,21,fecha 21-05-2018
+3,Alineación por peak,resp_0_4,red,2018,mes_del_peak,mayo,valor 3284
+3,Alineación por peak,resp_0_4,red,2019,semana_del_peak,33,fecha 12-08-2019
+3,Alineación por peak,resp_0_4,red,2019,mes_del_peak,agosto,valor 2870
+3,Alineación por peak,resp_0_4,red,2020,semana_del_peak,11,fecha 09-03-2020
+3,Alineación por peak,resp_0_4,red,2020,mes_del_peak,marzo,valor 1296
+3,Alineación por peak,resp_0_4,red,2021,semana_del_peak,44,fecha 01-11-2021
+3,Alineación por peak,resp_0_4,red,2021,mes_del_peak,noviembre,valor 1209
+3,Alineación por peak,resp_0_4,red,2022,semana_del_peak,19,fecha 09-05-2022
+3,Alineación por peak,resp_0_4,red,2022,mes_del_peak,mayo,valor 2305
+3,Alineación por peak,resp_0_4,red,2023,semana_del_peak,20,fecha 15-05-2023
+3,Alineación por peak,resp_0_4,red,2023,mes_del_peak,mayo,valor 2965
+3,Alineación por peak,resp_0_4,red,2024,semana_del_peak,33,fecha 12-08-2024
+3,Alineación por peak,resp_0_4,red,2024,mes_del_peak,agosto,valor 1821
+3,Alineación por peak,resp_0_4,red,2025,semana_del_peak,23,fecha 02-06-2025
+3,Alineación por peak,resp_0_4,red,2025,mes_del_peak,junio,valor 1546
+3,Alineación por peak,resp_0_4,red,2026,semana_del_peak,24,fecha 08-06-2026
+3,Alineación por peak,resp_0_4,red,2026,mes_del_peak,junio,valor 1397
+3,Alineación por peak,resp_0_4,red,2019,sin_semana_objetivo,,menos de 3 temporadas
+3,Alineación por peak,resp_0_4,red,2020,semana_objetivo,26,"peaks: 2017:26,2018:21,2019:33"
+3,Alineación por peak,resp_0_4,red,2021,semana_objetivo,26,"peaks: 2017:26,2018:21,2019:33"
+3,Alineación por peak,resp_0_4,red,2022,semana_objetivo,26,"peaks: 2017:26,2018:21,2019:33"
+3,Alineación por peak,resp_0_4,red,2023,semana_objetivo,26,"peaks: 2017:26,2018:21,2019:33"
+3,Alineación por peak,resp_0_4,red,2024,semana_objetivo,24,"peaks: 2017:26,2018:21,2019:33,2023:20"
+3,Alineación por peak,resp_0_4,red,2025,semana_objetivo,26,"peaks: 2017:26,2018:21,2019:33,2023:20,2024:33"
+3,Alineación por peak,resp_0_4,red,2026,semana_objetivo,25,"peaks: 2017:26,2018:21,2019:33,2023:20,2024:33,2025:23"
+4,No ve caídas,total,red,caída 16-03 a 30-06-2020,semanas_rojo,0,
+4,No ve caídas,total,red,caída 16-03 a 30-06-2020,semanas_amarillo,0,
+4,No ve caídas,total,red,caída 16-03 a 30-06-2020,semanas_verde,16,
+4,No ve caídas,total,red,caída 16-03 a 30-06-2020,pct_semanas_bajo_la_curva,100.0,el método no tiene umbral inferior: la caída no se marca
+4,No ve caídas,total,red,caída 16-03 a 30-06-2020,pct_semanas_bajo_el_limite_inferior_90,100.0,"curva − 1,645 DE: el límite inferior que sí define el manual"
+4,No ve caídas,resp_0_4,red,caída 16-03 a 30-06-2020,semanas_rojo,0,
+4,No ve caídas,resp_0_4,red,caída 16-03 a 30-06-2020,semanas_amarillo,0,
+4,No ve caídas,resp_0_4,red,caída 16-03 a 30-06-2020,semanas_verde,16,
+4,No ve caídas,resp_0_4,red,caída 16-03 a 30-06-2020,pct_semanas_bajo_la_curva,100.0,el método no tiene umbral inferior: la caída no se marca
+4,No ve caídas,resp_0_4,red,caída 16-03 a 30-06-2020,pct_semanas_bajo_el_limite_inferior_90,93.8,"curva − 1,645 DE: el límite inferior que sí define el manual"
+5,Cambios de nivel,total,red vs red_24,semanas_con_linea,pct_diferencia_media_del_umbral,1.0,26 centros contra los 24 que existen desde 2017
+5,Cambios de nivel,total,red vs red_24,semanas_con_linea,pct_diferencia_maxima_del_umbral,11.8,semana 06-10-2025
+5,Cambios de nivel,total,red vs red_24,semanas_con_linea,pct_diferencia_media_del_valor,3.72,
+5,Cambios de nivel,total,red vs red_24,semanas_con_linea,semanas_con_color_distinto,34,12.2 % de las semanas con línea
+5,Cambios de nivel,total,18-913,18-913 2020 antes,rojo,0,26 semanas antes de 16-03-2020
+5,Cambios de nivel,total,18-913,18-913 2020 antes,amarillo,0,
+5,Cambios de nivel,total,18-913,18-913 2020 antes,verde,0,
+5,Cambios de nivel,total,18-913,18-913 2020 antes,sin_linea,26,
+5,Cambios de nivel,total,18-913,18-913 2020 antes,valor_medio,1273.7,
+5,Cambios de nivel,total,18-913,18-913 2020 antes,valor_sobre_curva_medio,,
+5,Cambios de nivel,total,18-913,18-913 2020 después,rojo,0,26 semanas después de 16-03-2020
+5,Cambios de nivel,total,18-913,18-913 2020 después,amarillo,0,
+5,Cambios de nivel,total,18-913,18-913 2020 después,verde,20,
+5,Cambios de nivel,total,18-913,18-913 2020 después,sin_linea,6,
+5,Cambios de nivel,total,18-913,18-913 2020 después,valor_medio,622.4,
+5,Cambios de nivel,total,18-913,18-913 2020 después,valor_sobre_curva_medio,0.416,
+5,Cambios de nivel,total,18-912,18-912 2024 antes,rojo,0,26 semanas antes de 01-01-2024
+5,Cambios de nivel,total,18-912,18-912 2024 antes,amarillo,2,
+5,Cambios de nivel,total,18-912,18-912 2024 antes,verde,24,
+5,Cambios de nivel,total,18-912,18-912 2024 antes,sin_linea,0,
+5,Cambios de nivel,total,18-912,18-912 2024 antes,valor_medio,1091.2,
+5,Cambios de nivel,total,18-912,18-912 2024 antes,valor_sobre_curva_medio,0.898,
+5,Cambios de nivel,total,18-912,18-912 2024 después,rojo,22,26 semanas después de 01-01-2024
+5,Cambios de nivel,total,18-912,18-912 2024 después,amarillo,4,
+5,Cambios de nivel,total,18-912,18-912 2024 después,verde,0,
+5,Cambios de nivel,total,18-912,18-912 2024 después,sin_linea,0,
+5,Cambios de nivel,total,18-912,18-912 2024 después,valor_medio,1666.4,
+5,Cambios de nivel,total,18-912,18-912 2024 después,valor_sobre_curva_medio,1.52,
+5,Cambios de nivel,total,red,centros_nuevos,cambio_medio_del_valor_semanal,3.72,"los 2 centros nuevos: 201078, 201140"
+5,Cambios de nivel,resp_0_4,red vs red_24,semanas_con_linea,pct_diferencia_media_del_umbral,0.37,26 centros contra los 24 que existen desde 2017
+5,Cambios de nivel,resp_0_4,red vs red_24,semanas_con_linea,pct_diferencia_maxima_del_umbral,2.93,semana 04-11-2024
+5,Cambios de nivel,resp_0_4,red vs red_24,semanas_con_linea,pct_diferencia_media_del_valor,4.04,
+5,Cambios de nivel,resp_0_4,red vs red_24,semanas_con_linea,semanas_con_color_distinto,1,0.3 % de las semanas con línea
+5,Cambios de nivel,resp_0_4,18-913,18-913 2020 antes,rojo,0,26 semanas antes de 16-03-2020
+5,Cambios de nivel,resp_0_4,18-913,18-913 2020 antes,amarillo,0,
+5,Cambios de nivel,resp_0_4,18-913,18-913 2020 antes,verde,9,
+5,Cambios de nivel,resp_0_4,18-913,18-913 2020 antes,sin_linea,17,
+5,Cambios de nivel,resp_0_4,18-913,18-913 2020 antes,valor_medio,77.1,
+5,Cambios de nivel,resp_0_4,18-913,18-913 2020 antes,valor_sobre_curva_medio,0.433,
+5,Cambios de nivel,resp_0_4,18-913,18-913 2020 después,rojo,0,26 semanas después de 16-03-2020
+5,Cambios de nivel,resp_0_4,18-913,18-913 2020 después,amarillo,0,
+5,Cambios de nivel,resp_0_4,18-913,18-913 2020 después,verde,26,
+5,Cambios de nivel,resp_0_4,18-913,18-913 2020 después,sin_linea,0,
+5,Cambios de nivel,resp_0_4,18-913,18-913 2020 después,valor_medio,7.7,
+5,Cambios de nivel,resp_0_4,18-913,18-913 2020 después,valor_sobre_curva_medio,0.049,
+5,Cambios de nivel,resp_0_4,18-912,18-912 2024 antes,rojo,0,26 semanas antes de 01-01-2024
+5,Cambios de nivel,resp_0_4,18-912,18-912 2024 antes,amarillo,3,
+5,Cambios de nivel,resp_0_4,18-912,18-912 2024 antes,verde,21,
+5,Cambios de nivel,resp_0_4,18-912,18-912 2024 antes,sin_linea,2,
+5,Cambios de nivel,resp_0_4,18-912,18-912 2024 antes,valor_medio,54.4,
+5,Cambios de nivel,resp_0_4,18-912,18-912 2024 antes,valor_sobre_curva_medio,0.689,
+5,Cambios de nivel,resp_0_4,18-912,18-912 2024 después,rojo,0,26 semanas después de 01-01-2024
+5,Cambios de nivel,resp_0_4,18-912,18-912 2024 después,amarillo,5,
+5,Cambios de nivel,resp_0_4,18-912,18-912 2024 después,verde,18,
+5,Cambios de nivel,resp_0_4,18-912,18-912 2024 después,sin_linea,3,
+5,Cambios de nivel,resp_0_4,18-912,18-912 2024 después,valor_medio,53.3,
+5,Cambios de nivel,resp_0_4,18-912,18-912 2024 después,valor_sobre_curva_medio,0.84,
+5,Cambios de nivel,resp_0_4,red,centros_nuevos,cambio_medio_del_valor_semanal,4.04,"los 2 centros nuevos: 201078, 201140"
+6,No mira el futuro ni la capacidad,todas,red,—,nota,,"Es reactivo: mira semanas completas ya ocurridas y no usa capacidad (box, camas, turnos). Ver investigacion_alerta/informe.md, secciones 3.2 y 4."
+7,Conteos sin denominador,todas,red,—,nota,,"Se comparan conteos semanales, no tasas por 100.000 habitantes como en la vigilancia centinela del MINSAL; un cambio de población o de derivaciones mueve el valor sin cambiar el riesgo."

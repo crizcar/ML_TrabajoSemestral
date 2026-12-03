@@ -1,0 +1,25 @@
+tramo,metodo,n,WAPE_%,sesgo_%
+Todos los días,GRU final (A),197869,10.84,2.0
+Todos los días,Prophet (reentrenado cada día),197869,13.94,0.5
+Todos los días,Mismo día de la semana,197869,14.93,-0.01
+Días peak (> P90),GRU final (A),18657,8.91,-6.31
+Días peak (> P90),Prophet (reentrenado cada día),18657,14.7,-13.49
+Días peak (> P90),Mismo día de la semana,18657,12.43,-8.78
+Horizonte +1 a +7,GRU final (A),99554,10.49,1.59
+Horizonte +1 a +7,Prophet (reentrenado cada día),99554,13.62,0.49
+Horizonte +1 a +7,Mismo día de la semana,99554,14.38,0.04
+Horizonte +8 a +14,GRU final (A),98315,11.19,2.41
+Horizonte +8 a +14,Prophet (reentrenado cada día),98315,14.25,0.52
+Horizonte +8 a +14,Mismo día de la semana,98315,15.48,-0.05
+Tipo: Hospital,GRU final (A),30492,8.65,-0.16
+Tipo: Hospital,Prophet (reentrenado cada día),30492,10.09,-0.02
+Tipo: Hospital,Mismo día de la semana,30492,12.32,0.06
+Tipo: SAR,GRU final (A),76041,10.75,2.27
+Tipo: SAR,Prophet (reentrenado cada día),76041,14.89,0.37
+Tipo: SAR,Mismo día de la semana,76041,14.6,0.01
+Tipo: SAPU,GRU final (A),91336,12.84,3.47
+Tipo: SAPU,Prophet (reentrenado cada día),91336,15.96,1.14
+Tipo: SAPU,Mismo día de la semana,91336,17.61,-0.09
+Gran Concepción sumado,GRU final (A),7623,5.05,2.0
+Gran Concepción sumado,Prophet (reentrenado cada día),7623,6.9,0.5
+Gran Concepción sumado,Mismo día de la semana,7623,7.28,-0.01

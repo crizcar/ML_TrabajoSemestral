@@ -1,0 +1,9 @@
+serie,tramo,version,parametros,dias_alerta_red,episodios,episodios_por_anio,eventos_detectados,dias_sin_corredor,falsas_alarmas,oportunidad_media_dias,anios_con_alerta_antes_del_peak,dias_centro_normales,pct_bajo_q25,pct_sobre_q90,pct_sobre_q95
+total,calibración 2019–2024,conteo,"q95, U = 0.15, D = 3",166,49,8.16,4 de 7,0,60,33.67,5 de 6,34543,30.39,15.38,10.62
+total,calibración 2019–2024,tasa,"q95, U = 0.25, D = 1",72,40,6.67,4 de 7,603,42,34.0,5 de 6,30255,27.97,11.04,6.81
+total,confirmación 2025–jul 2026,conteo,"q95, U = 0.15, D = 3",1,1,0.66,1 de 2,0,0,0.0,0 de 2,13626,30.68,8.35,4.58
+total,confirmación 2025–jul 2026,tasa,"q95, U = 0.25, D = 1",6,5,3.31,1 de 2,0,5,0.0,0 de 2,13556,26.39,8.9,4.77
+resp_0_4,calibración 2019–2024,conteo,"q90, U = 0.15, D = 2",96,45,7.5,4 de 7,0,30,29.67,5 de 6,34543,40.67,6.37,3.64
+resp_0_4,calibración 2019–2024,tasa,"q90, U = 0.15, D = 3",179,41,6.83,2 de 7,603,62,20.33,3 de 6,30255,32.67,11.82,7.46
+resp_0_4,confirmación 2025–jul 2026,conteo,"q90, U = 0.15, D = 2",1,1,0.66,1 de 2,0,0,2.5,1 de 2,13626,39.3,2.45,1.12
+resp_0_4,confirmación 2025–jul 2026,tasa,"q90, U = 0.15, D = 3",59,22,14.58,2 de 2,0,23,15.5,2 de 2,13556,29.86,11.57,6.9

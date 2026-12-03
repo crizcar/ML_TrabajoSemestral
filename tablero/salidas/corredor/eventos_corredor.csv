@@ -1,0 +1,19 @@
+serie,parametros,evento,inicio,fin,esperado,corredor_sono,corredor_primera_alerta,corredor_dias_respecto_inicio,corredor_dias_alerta_en_ventana,cuota_roja_media_evento,cuota_bajo_media_evento,regla_anterior_detecto,regla_anterior_primera_alerta,regla_anterior_dias_respecto_inicio
+total,"q95, U = 0.15, D = 3",Pandemia: caída,2020-03-16,2020-04-30,bajo,False,,,0,0.001,0.975,True,2020-03-19,3.0
+total,"q95, U = 0.15, D = 3",Ómicron: alza,2022-01-01,2022-02-28,sobre,True,2022-01-12,11.0,45,0.364,0.286,True,2022-01-30,29.0
+total,"q95, U = 0.15, D = 3",Señal respiratoria 0–4 (nombre por definir) 2020,2020-03-12,2020-03-16,sobre,False,,,0,0.093,0.342,False,,
+total,"q95, U = 0.15, D = 3",Señal respiratoria 0–4 (nombre por definir) 2021,2021-03-20,2021-11-07,sobre,False,,,0,0.032,0.659,False,,
+total,"q95, U = 0.15, D = 3",Señal respiratoria 0–4 (nombre por definir) 2022,2022-03-15,2022-05-16,sobre,True,2022-02-22,-21.0,21,0.105,0.433,False,,
+total,"q95, U = 0.15, D = 3",Señal respiratoria 0–4 (nombre por definir) 2023,2023-03-11,2023-05-20,sobre,True,2023-03-17,6.0,24,0.172,0.277,False,,
+total,"q95, U = 0.15, D = 3",Señal respiratoria 0–4 (nombre por definir) 2024,2024-03-12,2024-08-20,sobre,True,2024-04-16,35.0,4,0.08,0.376,False,,
+total,"q95, U = 0.15, D = 3",Señal respiratoria 0–4 (nombre por definir) 2025,2025-03-12,2025-06-10,sobre,True,2025-03-25,13.0,1,0.064,0.255,False,,
+total,"q95, U = 0.15, D = 3",Señal respiratoria 0–4 (nombre por definir) 2026,2026-03-11,2026-06-16,sobre,False,,,0,0.039,0.287,False,,
+resp_0_4,"q90, U = 0.15, D = 2",Pandemia: caída,2020-03-16,2020-04-30,bajo,False,,,0,0.0,0.988,True,2020-03-19,3.0
+resp_0_4,"q90, U = 0.15, D = 2",Ómicron: alza,2022-01-01,2022-02-28,sobre,True,2022-02-07,37.0,3,0.075,0.355,True,2022-01-30,29.0
+resp_0_4,"q90, U = 0.15, D = 2",Señal respiratoria 0–4 (nombre por definir) 2020,2020-03-12,2020-03-16,sobre,False,,,0,0.046,0.415,False,,
+resp_0_4,"q90, U = 0.15, D = 2",Señal respiratoria 0–4 (nombre por definir) 2021,2021-03-20,2021-11-07,sobre,False,,,0,0.002,0.941,False,,
+resp_0_4,"q90, U = 0.15, D = 2",Señal respiratoria 0–4 (nombre por definir) 2022,2022-03-15,2022-05-16,sobre,True,2022-04-19,35.0,3,0.069,0.418,False,,
+resp_0_4,"q90, U = 0.15, D = 2",Señal respiratoria 0–4 (nombre por definir) 2023,2023-03-11,2023-05-20,sobre,True,2023-04-09,29.0,13,0.119,0.257,False,,
+resp_0_4,"q90, U = 0.15, D = 2",Señal respiratoria 0–4 (nombre por definir) 2024,2024-03-12,2024-08-20,sobre,True,2024-07-28,138.0,3,0.023,0.623,False,,
+resp_0_4,"q90, U = 0.15, D = 2",Señal respiratoria 0–4 (nombre por definir) 2025,2025-03-12,2025-06-10,sobre,False,,,0,0.019,0.462,False,,
+resp_0_4,"q90, U = 0.15, D = 2",Señal respiratoria 0–4 (nombre por definir) 2026,2026-03-11,2026-06-16,sobre,True,2026-06-08,89.0,1,0.016,0.374,False,,

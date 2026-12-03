@@ -12,3 +12,19 @@ __pycache__/
 # Presentación: HTML intermedio del build y PDF de prueba
 presentacion/presentacion.html
 presentacion/*_BORRADOR.pdf
+
+# Tablero: salidas grandes que se regeneran (modal_gru.py y capa1_*.py); ver tablero/README.md
+tablero/salidas/gru*/
+tablero/salidas/xgb/
+tablero/salidas/capa1/
+tablero/salidas/predicciones_capa1.parquet
+tablero/salidas/predicciones_resp.parquet
+tablero/salidas/*.log
+
+# Presentación final: HTML intermedio del build
+presentacion_final/presentacion.html
+
+# Prophet vs GRU: entradas que arma preparar.py, prueba y registros de Modal
+prophet_vs_gru/entradas/
+prophet_vs_gru/salidas/prueba/
+prophet_vs_gru/salidas/*.log

@@ -1,0 +1,9 @@
+serie,anio,peak_semana,peak_fecha,peak_valor,peak_color,n_amarillo_anio,n_rojo_anio,primer_amarillo_o_rojo,semanas_antes_del_peak_amarillo,primer_rojo,semanas_antes_del_peak_rojo
+resp_0_4,2019,33,2019-08-12,2870.0,sin_linea,0,0,,,,
+resp_0_4,2020,11,2020-03-09,1296.0,verde,0,0,,,,
+resp_0_4,2021,44,2021-11-01,1209.0,verde,0,0,,,,
+resp_0_4,2022,19,2022-05-09,2305.0,amarillo,1,0,,,,
+resp_0_4,2023,20,2023-05-15,2965.0,amarillo,1,2,2023-05-01,2.0,2023-05-01,2.0
+resp_0_4,2024,33,2024-08-12,1821.0,verde,0,0,,,,
+resp_0_4,2025,23,2025-06-02,1546.0,verde,0,0,,,,
+resp_0_4,2026,24,2026-06-08,1397.0,verde,0,0,,,,

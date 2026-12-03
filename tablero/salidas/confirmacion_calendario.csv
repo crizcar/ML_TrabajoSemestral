@@ -1,0 +1,11 @@
+grupo,anio,semanas,correlacion_indice,tranquilas,tranquilas_bajo_1,de_riesgo,de_riesgo_sobre_1
+Gran Concepción (total),2024,52,0.494,16,14,17,14
+Gran Concepción (total),2025,52,0.773,16,16,17,16
+Respiratorio 0–4 años (Gran Concepción),2024,52,0.551,18,14,26,19
+Respiratorio 0–4 años (Gran Concepción),2025,52,0.856,18,14,26,22
+Hospital (total),2024,52,0.437,14,13,11,8
+Hospital (total),2025,52,0.663,14,13,11,10
+SAR (total),2024,52,0.513,15,13,16,15
+SAR (total),2025,52,0.756,15,13,16,14
+SAPU (total),2024,52,0.538,15,13,18,15
+SAPU (total),2025,52,0.784,15,15,18,17
